@@ -4,6 +4,40 @@
     var container = document.getElementById('team-profiles');
     if (!container) return;
     var requestId = 0;
+    var cacheKey = 'vtf_public_team_v1';
+    var cacheLifetime = 5 * 60 * 1000;
+    var renderedData = null;
+    var hasRendered = false;
+
+    function showTeam(team) {
+        var serialized = JSON.stringify(team);
+        if (serialized !== renderedData) {
+            renderTeam(team);
+            renderedData = serialized;
+        }
+        hasRendered = true;
+    }
+
+    function restoreTeam() {
+        try {
+            var cached = JSON.parse(sessionStorage.getItem(cacheKey));
+            if (cached && Array.isArray(cached.team) && Number.isFinite(cached.savedAt) &&
+                cached.savedAt <= Date.now() && Date.now() - cached.savedAt < cacheLifetime) {
+                showTeam(cached.team);
+            }
+        } catch (error) {
+            console.warn('[team] Unable to restore cached profiles:', error.message);
+        }
+    }
+
+    function cacheTeam(team) {
+        try {
+            sessionStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), team: team }));
+        } catch (error) {
+            console.warn('[team] Unable to cache profiles:', error.message);
+        }
+    }
+
     function renderTeam(data) {
     var team = data.map(function (member, index) {
         return {
@@ -21,14 +55,14 @@
     });
     var aboutLeadImage = document.getElementById('aboutLeadImage');
     if (aboutLeadImage) {
-        aboutLeadImage.src = 'assets/images/about/about.jpg';
-        aboutLeadImage.alt = 'Vision To Future construction team on site';
+        var leadImage = activeDirector ? activeDirector.image : 'assets/images/about/about.jpg';
+        if (aboutLeadImage.getAttribute('src') !== leadImage) aboutLeadImage.src = leadImage;
+        aboutLeadImage.alt = activeDirector ? 'Managing Director ' + activeDirector.name :
+            'Vision To Future construction team on site';
     }
     var oldDirectorDetails = document.getElementById('aboutDirectorDetails');
     if (oldDirectorDetails) oldDirectorDetails.hidden = true;
     if (aboutLeadImage && activeDirector) {
-        aboutLeadImage.src = activeDirector.image;
-        aboutLeadImage.alt = 'Managing Director ' + activeDirector.name;
         var directorDetails = document.getElementById('aboutDirectorDetails');
         var directorName = document.getElementById('aboutDirectorName');
         var directorRole = document.getElementById('aboutDirectorRole');
@@ -105,14 +139,17 @@
     function loadTeam() {
         var current = ++requestId;
         window.VTFTeamAPI.list().then(function (team) {
-            if (current === requestId) renderTeam(team);
+            if (current !== requestId) return;
+            showTeam(team);
+            cacheTeam(team);
         }).catch(function (error) {
             if (current !== requestId) return;
             console.error('[team] Unable to load team:', error.message);
-            container.textContent = 'Team profiles are temporarily unavailable.';
+            if (!hasRendered) container.textContent = 'Team profiles are temporarily unavailable.';
         });
     }
     container.textContent = 'Loading team profiles...';
+    restoreTeam();
     loadTeam();
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden) loadTeam();

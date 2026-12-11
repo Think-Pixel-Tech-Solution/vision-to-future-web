@@ -21,6 +21,8 @@ Vision To Future is a responsive website and lightweight content-management syst
 
 Some older or supporting admin data remains in browser storage, including enquiries shown in the admin CMS. Browser-local content is not protected by the server login, is not shared between devices, and is not automatically imported into the database-backed features. Back up or re-enter any local-only content before clearing browser data. Supabase Auth is not used; the project implements its own single-admin session flow.
 
+The About page temporarily stores the public team list in session storage for up to five minutes so repeat visits can display profiles immediately. It still refreshes from the API on each visit and when the page becomes visible; if a refresh fails, already displayed profiles remain visible and the error is logged.
+
 ## Project layout
 
 ```text
