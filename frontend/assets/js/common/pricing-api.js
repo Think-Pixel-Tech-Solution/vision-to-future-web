@@ -7,8 +7,8 @@
         base = window.location.origin;
     }
 
-    async function request(method, id, body) {
-        var options = { method: method, cache: 'no-store', credentials: 'include' };
+    async function request(method, id, body, publicRead) {
+        var options = { method: method, cache: publicRead ? 'default' : 'no-store', credentials: 'include' };
         if (method !== 'GET') {
             options.headers = { 'X-VTF-CSRF': '1' };
             if (body) {
@@ -16,7 +16,7 @@
                 options.body = JSON.stringify(body);
             }
         }
-        var response = await fetch(base.replace(/\/$/, '') + '/api/pricing-packages' + (id ? '/' + encodeURIComponent(id) : ''), options);
+        var response = await fetch(base.replace(/\/$/, '') + '/api/pricing-packages' + (id ? '/' + encodeURIComponent(id) : '') + (publicRead ? '?public=1' : ''), options);
         var result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Unable to load pricing packages.');
         return result;
@@ -33,7 +33,7 @@
                 return lines;
             }, []);
         },
-        list: function () { return request('GET'); },
+        list: function (publicRead) { return request('GET', '', null, publicRead === true); },
         create: function (body) { return request('POST', '', body); },
         update: function (id, body) { return request('PUT', id, body); },
         remove: function (id) { return request('DELETE', id); }

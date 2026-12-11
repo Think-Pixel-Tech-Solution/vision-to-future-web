@@ -61,11 +61,16 @@
 .vtf-ep .ep-honey,.vtf-ep .ep-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
 .vtf-ep .ep-forward { animation:ep-slide .25s both; }
 .vtf-ep .ep-reverse { animation:ep-slide-back .25s both; }
+/* Alternate equivalent keyframes to restart the animation without forcing layout. */
+.vtf-ep .ep-forward.ep-animation-alt { animation-name:ep-slide-alt; }
+.vtf-ep .ep-reverse.ep-animation-alt { animation-name:ep-slide-back-alt; }
 @keyframes ep-enter { from { opacity:0; transform:translateY(12px) scale(.96); } to { opacity:1; transform:none; } }
 @keyframes ep-exit { to { opacity:0; transform:scale(.96); } }
 @keyframes ep-fade { from { opacity:0; } to { opacity:1; } }
 @keyframes ep-slide { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:none; } }
 @keyframes ep-slide-back { from { opacity:0; transform:translateX(-16px); } to { opacity:1; transform:none; } }
+@keyframes ep-slide-alt { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:none; } }
+@keyframes ep-slide-back-alt { from { opacity:0; transform:translateX(-16px); } to { opacity:1; transform:none; } }
 @keyframes ep-spin { to { transform:rotate(360deg); } }
 @keyframes ep-draw { to { stroke-dashoffset:0; } }
 @keyframes ep-celebrate { 0% { box-shadow:0 0 0 0 #25815e20; } 70% { box-shadow:0 0 0 18px #25815e00; } 100% { box-shadow:0 0 0 8px #25815e0a; } }

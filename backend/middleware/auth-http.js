@@ -2,12 +2,20 @@
 
 const MAX_BODY_BYTES = 4096;
 
-function respond(res, status, payload) {
+function respond(res, status, payload, cacheControl = 'no-store') {
     res.statusCode = status;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', cacheControl);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.end(JSON.stringify(payload));
+}
+
+function respondPublic(req, res, payload) {
+    const url = new URL(req.url, 'http://localhost');
+    const params = [...url.searchParams.entries()];
+    const cacheable = req.method === 'GET' && params.length === 1 &&
+        params[0][0] === 'public' && params[0][1] === '1';
+    return respond(res, 200, payload, cacheable ? 'private, max-age=15, must-revalidate' : 'no-store');
 }
 
 function prepare(req, res, method) {
@@ -85,4 +93,4 @@ async function readJson(req, maxBytes = MAX_BODY_BYTES) {
     }
 }
 
-module.exports = { respond, prepare, readJson };
+module.exports = { respond, respondPublic, prepare, readJson };

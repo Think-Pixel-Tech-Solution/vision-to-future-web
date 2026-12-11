@@ -2,7 +2,7 @@
 const sanitizeHtml = require('sanitize-html');
 const { createBackendClient } = require('../../services/supabase/client');
 const { authenticateAdmin } = require('../../middleware/admin-auth');
-const { prepare, respond, readJson } = require('../../middleware/auth-http');
+const { prepare, respond, respondPublic, readJson } = require('../../middleware/auth-http');
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const allowed = ['id','title','slug','short_description','content_html','category_id','author','status','seo_title','seo_description','media'];
 function clean(html) {
@@ -52,7 +52,7 @@ module.exports = async function blogs(req, res) {
                 data.posts = data.posts.map(p => ({ ...p, content_html: clean(p.content_html || '') }));
                 return respond(res,200,data);
             }
-            return respond(res,200,data.posts.map(publicPost));
+            return respondPublic(req,res,data.posts.map(publicPost));
         }
         let body;
         try { body = await readJson(req, 1024 * 1024); } catch (error) { return respond(res,error.status || 400,{error:error.message}); }

@@ -1,7 +1,7 @@
 'use strict';
 const { createBackendClient } = require('../../services/supabase/client');
 const { authenticateAdmin } = require('../../middleware/admin-auth');
-const { prepare, respond, readJson } = require('../../middleware/auth-http');
+const { prepare, respond, respondPublic, readJson } = require('../../middleware/auth-http');
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 module.exports = async function blogCategories(req, res) {
@@ -18,7 +18,7 @@ module.exports = async function blogCategories(req, res) {
         if (method === 'GET') {
             const { data, error } = await db.rpc('blog_category_snapshot');
             if (error) throw error;
-            return respond(res, 200, admin ? data : data.categories.map(c => ({ id: c.id, name: c.name })));
+            return admin ? respond(res, 200, data) : respondPublic(req, res, data.categories.map(c => ({ id: c.id, name: c.name })));
         }
         let body;
         try { body = await readJson(req); }

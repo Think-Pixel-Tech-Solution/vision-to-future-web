@@ -229,7 +229,7 @@
             var heroStatsInitialized = false;
             function loadPublicHeroStats() {
                 var requestId = ++heroStatsRequestId;
-                window.VTFHomepageStatsAPI.list().then(function (stats) {
+                window.VTFHomepageStatsAPI.list(true).then(function (stats) {
                     if (requestId !== heroStatsRequestId) return;
                     var message = document.getElementById('heroStatsPublicNotice');
                     if (message) {
@@ -1510,7 +1510,7 @@
             var pricingRequestId = 0;
             function loadPublicPricing() {
                 var requestId = ++pricingRequestId;
-                window.VTFPricingAPI.list().then(function (packages) {
+                window.VTFPricingAPI.list(true).then(function (packages) {
                     if (requestId !== pricingRequestId) return;
                     pricingPackages = packages;
                     renderPricingCards();

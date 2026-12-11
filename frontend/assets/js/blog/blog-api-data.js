@@ -61,8 +61,8 @@
         slugify:helper.slugify, formatBytes:helper.formatBytes,
         initDemoData:function () {},
         load:async function (admin) {
-            var result = await Promise.all([request('/api/blogs' + (admin ? '?admin=1' : '')),
-                request('/api/blog-categories' + (admin ? '?admin=1' : '')),
+            var result = await Promise.all([request('/api/blogs' + (admin ? '?admin=1' : '?public=1'), admin ? {} : { cache:'default' }),
+                request('/api/blog-categories' + (admin ? '?admin=1' : '?public=1'), admin ? {} : { cache:'default' }),
                 admin ? request('/api/blog-media') : Promise.resolve([])]);
             if (admin) { takeSnapshot(result[0]); categories = result[1].categories; categoryVersion = result[1].version; }
             else { posts = result[0].map(normalize); categories = result[1]; }

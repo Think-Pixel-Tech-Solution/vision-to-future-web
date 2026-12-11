@@ -33,7 +33,7 @@
         };
     }
     window.VTFProjectsAPI = {
-        list: async function () { return (await request('/api/projects')).map(normalize); },
+        list: async function () { return (await request('/api/projects?public=1', { cache: 'default' })).map(normalize); },
         adminList: async function () { var r = await request('/api/projects?admin=1'); return { version: r.version, projects: r.projects.map(normalize) }; },
         save: function (projects, version) { return request('/api/projects', { method: 'PUT',
             headers: { 'Content-Type': 'application/json', 'X-VTF-CSRF': '1' }, body: JSON.stringify({ projects: projects, version: version }) }); },

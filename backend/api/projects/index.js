@@ -1,7 +1,7 @@
 'use strict';
 const { createBackendClient } = require('../../services/supabase/client');
 const { authenticateAdmin } = require('../../middleware/admin-auth');
-const { prepare, respond, readJson } = require('../../middleware/auth-http');
+const { prepare, respond, respondPublic, readJson } = require('../../middleware/auth-http');
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fields = ['id','name','location','category','description','built_up_area','progress','featured','lifecycle_status','progress_percent','media'];
 const publicFields = ['id','name','location','type','category','status','lifecycle_status','progress',
@@ -65,7 +65,7 @@ module.exports = async function projects(req, res) {
         if (method === 'GET') {
             const { data, error } = await db.rpc('project_snapshot');
             if (error) throw error;
-            return respond(res, 200, admin ? data : data.projects.map(publicProject));
+            return admin ? respond(res, 200, data) : respondPublic(req, res, data.projects.map(publicProject));
         }
         let body;
         try { body = await readJson(req, 1024 * 1024); }

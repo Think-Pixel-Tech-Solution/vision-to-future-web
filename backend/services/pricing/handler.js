@@ -2,7 +2,7 @@
 
 const { createBackendClient } = require('../supabase/client');
 const { authenticateAdmin } = require('../../middleware/admin-auth');
-const { prepare, respond, readJson } = require('../../middleware/auth-http');
+const { prepare, respond, respondPublic, readJson } = require('../../middleware/auth-http');
 
 const IDS = ['basic', 'modern', 'premium'];
 const COLUMNS = 'id,name,price,specs,updated_at';
@@ -58,7 +58,7 @@ async function handle(req, res, id) {
             const { data, error } = await db.select(COLUMNS);
             if (error) throw error;
             data.sort((a, b) => IDS.indexOf(a.id) - IDS.indexOf(b.id) || a.id.localeCompare(b.id));
-            respond(res, 200, data);
+            respondPublic(req, res, data);
             return;
         }
         if (method === 'POST') {

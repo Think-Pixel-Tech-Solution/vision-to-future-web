@@ -2,7 +2,7 @@
 
 const { createBackendClient } = require('../../services/supabase/client');
 const { authenticateAdmin } = require('../../middleware/admin-auth');
-const { prepare, respond, readJson } = require('../../middleware/auth-http');
+const { prepare, respond, respondPublic, readJson } = require('../../middleware/auth-http');
 
 module.exports = async function homepageStats(req, res) {
     const method = req.method === 'OPTIONS' ? req.headers['access-control-request-method'] : req.method;
@@ -44,7 +44,7 @@ module.exports = async function homepageStats(req, res) {
         if (method === 'GET') {
             const { data, error } = await table.select('position,value,label,updated_at').order('position');
             if (error) throw error;
-            respond(res, 200, data);
+            respondPublic(req, res, data);
         } else if (method === 'PUT') {
             const { data, error } = await table.upsert(rows, { onConflict: 'position' }).select('position,value,label,updated_at').order('position');
             if (error) throw error;

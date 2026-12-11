@@ -23,6 +23,8 @@ Some older or supporting admin data remains in browser storage, including enquir
 
 The About page temporarily stores the public team list in session storage for up to five minutes so repeat visits can display profiles immediately. It still refreshes from the API on each visit and when the page becomes visible; if a refresh fails, already displayed profiles remain visible and the error is logged.
 
+Public homepage requests for blogs, categories, statistics, projects and pricing opt into a private browser cache for up to 15 seconds. Admin reads, errors and writes remain `no-store`; public changes may therefore take up to 15 seconds to appear in an already visited browser. This does not cache responses in a shared CDN or speed up a first visit.
+
 ## Project layout
 
 ```text

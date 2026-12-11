@@ -6,8 +6,8 @@
     } else if (!base) {
         base = window.location.origin;
     }
-    async function request(method, stats) {
-        var options = { method: method, cache: 'no-store', credentials: 'include' };
+    async function request(method, stats, publicRead) {
+        var options = { method: method, cache: publicRead ? 'default' : 'no-store', credentials: 'include' };
         if (method !== 'GET') {
             options.headers = { 'X-VTF-CSRF': '1' };
             if (stats) {
@@ -15,13 +15,13 @@
                 options.body = JSON.stringify({ stats: stats });
             }
         }
-        var response = await fetch(base.replace(/\/$/, '') + '/api/homepage-stats', options);
+        var response = await fetch(base.replace(/\/$/, '') + '/api/homepage-stats' + (publicRead ? '?public=1' : ''), options);
         var result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Unable to load website statistics.');
         return result;
     }
     window.VTFHomepageStatsAPI = {
-        list: function () { return request('GET'); },
+        list: function (publicRead) { return request('GET', null, publicRead === true); },
         save: function (stats) { return request('PUT', stats); },
         clear: function () { return request('DELETE'); }
     };

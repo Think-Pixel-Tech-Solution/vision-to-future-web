@@ -40,7 +40,7 @@
         if (window.VTFEnquiryPopup || document.body.classList.contains('admin-page')) return;
         var stylesheet = document.createElement('link');
         stylesheet.rel = 'stylesheet';
-        stylesheet.href = new URL('css/enquiry-popup.css?v=6', assets).href;
+        stylesheet.href = new URL('css/enquiry-popup.css?v=7', assets).href;
         document.head.appendChild(stylesheet);
         var dialog = document.createElement('dialog');
         dialog.id = 'vtf-project-enquiry';
@@ -110,7 +110,7 @@
                 '</textarea><p id="ep-error-message" class="ep-field-error"></p></div>';
             question.innerHTML = content;
             question.classList.remove('ep-forward','ep-reverse');
-            void question.offsetWidth;
+            question.classList.toggle('ep-animation-alt');
             question.classList.add(direction === 'back' ? 'ep-reverse' : 'ep-forward');
             dialog.querySelector('#ep-step-label').textContent = 'Step ' + step + ' of 5 \u00b7 ' + ['Personal Details','Project Location','Contact Details','Main Service','Sub-Service'][step-1];
             var bar = progress.querySelector('[role=progressbar]');

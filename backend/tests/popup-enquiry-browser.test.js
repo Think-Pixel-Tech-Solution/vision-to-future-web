@@ -122,8 +122,14 @@ test('shared enquiry popup supports session entry, every quote, validation, safe
     assert.equal(await evaluate("document.querySelector('.btn-quote').outerHTML"),quoteBefore);
     await submit();assert.match(await evaluate("document.getElementById('ep-error-name').textContent"),/full name/);
     await fill('name','12');await submit();await step(1);
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+    const firstAnimation = await evaluate("getComputedStyle(document.querySelector('.ep-question')).animationName");
     await fill('name','Arun Kumar');await submit();await step(2);
+    const secondAnimation = await evaluate("getComputedStyle(document.querySelector('.ep-question')).animationName");
+    assert.notEqual(firstAnimation,secondAnimation,'consecutive forward transitions restart the animation');
     await fill('city','Madurai');await submit();await step(3);
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.ep-question')).animationName"),firstAnimation);
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await fill('email','customer@gmail');await fill('phone','1111111111');await submit();
     assert.match(await evaluate("document.getElementById('ep-error-email').textContent"),/valid email/);
     assert.match(await evaluate("document.getElementById('ep-error-phone').textContent"),/Indian/);
