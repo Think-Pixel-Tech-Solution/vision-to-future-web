@@ -1,0 +1,16 @@
+{
+  "name": "vision-to-future-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "@aws-sdk/s3-request-presigner": "^3.1184.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "resend": "^6.41.0",
+    "sanitize-html": "^2.18.2"
+  }
+}

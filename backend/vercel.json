@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/internal/media-cleanup", "schedule": "0 2 * * *" }
+  ]
+}

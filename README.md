@@ -1,0 +1,123 @@
+# Vision To Future
+
+Vision To Future is a responsive website and lightweight content-management system for a construction and planning company. The public site is built with HTML, CSS and browser JavaScript; a Node.js API connects selected features to Supabase, Cloudflare R2 and Resend.
+
+## What the project includes
+
+### Public website
+
+- Company, service and project information pages: Home, About, Services, Planning, Approval Works, Construction Works, Projects, Blogs and Contact.
+- Responsive layouts, image/video assets, navigation, motion effects and reduced-motion support.
+- A multi-step project-enquiry popup and contact form. Both send validated notifications through Resend; enquiries are not stored in a database.
+- Public project, team, pricing, homepage-statistics and published-blog data served by the backend.
+
+### Admin dashboard
+
+- Single-admin sign-in with server-side sessions stored as token hashes in Supabase; the browser receives an HttpOnly cookie.
+- Dashboard overview for project, team and published-blog totals, trends and recent updates.
+- Management for pricing packages, homepage statistics, team profiles, projects, blog categories, blog posts and blog media.
+- Image/media uploads to Cloudflare R2 for team, project and blog content, plus reference-safe cleanup of eligible removed team/project/blog media.
+- Draft and publish workflows for blogs, with conflict protection for concurrent edits.
+
+Some older or supporting admin data remains in browser storage, including enquiries shown in the admin CMS. Browser-local content is not protected by the server login, is not shared between devices, and is not automatically imported into the database-backed features. Back up or re-enter any local-only content before clearing browser data. Supabase Auth is not used; the project implements its own single-admin session flow.
+
+## Project layout
+
+```text
+frontend/                 Static public website and admin UI
+  assets/css/             Stylesheets
+  assets/js/              Public, admin, and API-client scripts
+  assets/images/          Site images and icons
+  assets/video/           Service and project videos
+backend/                  Node.js API, handlers, integrations, and tests
+  api/                    API endpoints
+  sql/                    Supabase migrations
+  tests/                  Node.js tests and database fixtures
+  .env.example            Backend environment-variable template
+```
+
+The backend API routes are also exposed as Vercel functions. `backend/server.js` provides a local HTTP server that dispatches to the same handlers.
+
+## Local setup
+
+### Prerequisites
+
+- Node.js **22.x** (the backend declares `>=22 <23`).
+- Python 3 for the built-in static file server, or another static web server.
+- Supabase and Cloudflare R2 accounts for database-backed management and media uploads.
+- A Resend account and verified sender for real enquiry-email delivery.
+
+### Install and configure
+
+Run these commands from the repository root in PowerShell:
+
+```powershell
+npm ci
+Copy-Item backend\.env.example backend\.env
+node backend\utils\generate-admin-password-hash.js
+```
+
+The password-hash utility prompts for an admin password of at least 12 UTF-8 bytes and prints a scrypt hash. Put that hash and your chosen username into `backend\.env`. Fill in the local values and integrations you intend to use:
+
+| Variable(s) | Needed for |
+|---|---|
+| `PORT=3000`, `ALLOWED_ORIGIN=http://localhost:5500` | Local API and browser origin |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | Admin sign-in |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Admin sessions and database-backed features |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `CLOUDFLARE_R2_BUCKET_NAME`, `CLOUDFLARE_R2_ENDPOINT`, `CLOUDFLARE_R2_PUBLIC_URL` | Team, project and blog media |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ENQUIRY_RECEIVER_EMAIL` | Sending contact and project-enquiry notifications |
+| `SESSION_DURATION_HOURS` | Optional session lifetime; defaults to 24 hours |
+
+Keep `backend\.env` private and never put service-role keys, R2 credentials or email-provider keys in frontend code. Blank or unused integrations can be left unset, but the corresponding features will not work until configured. The public website can be served without credentials; API-backed pages and the admin dashboard require the applicable backend settings.
+
+### Prepare Supabase and R2
+
+Database-backed features need their SQL migrations applied in the Supabase SQL Editor. For a full local feature setup, apply these once in order:
+
+1. `backend/sql/team-management.sql`
+2. `backend/sql/media-cleanup.sql`
+3. `backend/sql/project-management.sql`
+4. `backend/sql/blog-categories.sql`
+5. `backend/sql/blog-management.sql`
+
+These scripts extend an existing database; they do not create every base table. In particular, the project expects the `admin_sessions`, `pricing_packages`, `homepage_stats`, `team_members`, `media_assets`, project and blog tables to already exist. The admin-session table must have RLS enabled and deny access to `anon` and `authenticated`; the backend accesses it with the service-role key. Provision the baseline schema before using a new Supabase project. Apply `backend/sql/admin-login-rate-limit.sql` before production deployment; local development uses an in-process login limiter. Do not run database fixtures or destructive experiments against production. The SQL test fixtures are intended for a disposable database.
+
+For blog uploads and image cropping, configure the bucket's R2 CORS policy to allow the exact local origin `http://localhost:5500` with `GET` and `PUT`, as well as `Content-Type` and exposed `ETag` headers. The bucket must also be reachable through the configured public R2 URL. Team and project image uploads are limited to 4 MiB; blog media supports larger direct uploads. See [backend/README.md](backend/README.md) for the full CORS example, migration details, cleanup behavior and feature-specific requirements.
+
+### Start the app
+
+Open two terminals at the repository root. Start the API:
+
+```powershell
+node --env-file=backend/.env backend/server.js
+```
+
+Serve the frontend on the origin configured in `ALLOWED_ORIGIN`:
+
+```powershell
+python -m http.server 5500 --directory frontend
+```
+
+Visit <http://localhost:5500/>. Open <http://localhost:5500/admin/login.html> to sign in, or visit <http://localhost:5500/contact.html> to test the contact form. On `localhost` and `127.0.0.1`, the frontend API clients automatically use port `3000`; `window.VTF_API_BASE_URL` can override this when the API is elsewhere.
+
+### Test locally
+
+The project uses Node's built-in test runner; run focused isolated tests from the repository root, for example:
+
+```powershell
+node --test backend/tests/login-browser.test.js
+node --test backend/tests/admin-overview.test.js backend/tests/admin-overview-browser.test.js
+node --test backend/tests/team-api.test.js backend/tests/project-api.test.js
+node --test backend/tests/blogs-api.test.js backend/tests/blog-categories-api.test.js backend/tests/blog-media-api.test.js
+node --test backend/tests/popup-enquiry.test.js backend/tests/popup-enquiry-browser.test.js
+```
+
+These tests stub external services or use fixture responses and do not send real email or upload to R2. Tests named `*.integration.test.js` connect to the configured Supabase project and may write temporary test records; run them only against a non-production test project with the required schema. SQL fixture tests likewise require a disposable PostgreSQL database. The root `npm test` script is currently a placeholder, so use `node --test` with the desired test files.
+
+For a manual end-to-end check, sign in, save one database-backed change (for example a homepage statistic or pricing package), then confirm it on its public page. Test uploads only after applying the migrations and configuring R2. To test enquiries, use valid Resend credentials and verify the configured recipient; successful API acceptance does not guarantee inbox delivery. More feature-specific checks are documented in [backend/README.md](backend/README.md).
+
+## Deployment
+
+The frontend is static and needs no build step. For separate Vercel projects, set the frontend project's **Root Directory** to `frontend` and the API project's **Root Directory** to `backend`. Configure the backend environment variables in the backend project's settings, set `ALLOWED_ORIGIN` to the exact frontend origin, and keep the frontend and API on the same site for the current `SameSite=Strict` admin cookie. If they use different origins, define `window.VTF_API_BASE_URL` before the frontend API scripts load.
+
+Before deploying, apply the required Supabase migrations, configure R2 public access and CORS, set the production Resend credentials, and apply the shared admin-login rate-limit migration. `backend/vercel.json` schedules media cleanup daily; configure a strong `CRON_SECRET` in the backend environment. See [backend/README.md](backend/README.md) for deployment constraints and security details.

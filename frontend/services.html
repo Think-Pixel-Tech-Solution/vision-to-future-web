@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vision To Future - Planners & Developers. Premium residential and commercial construction, renovation, architectural planning and project management services.">
+    <title>Services | Vision To Future | Planners &amp; Developers</title>
+    <link rel="icon" href="assets/images/favicon.ico">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&family=Rajdhani:wght@400;500;600;700&family=Yantramanav:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/font-awesome.min.css">
+
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="assets/css/style.css?v=3">
+    <link rel="stylesheet" href="assets/css/floating-social.css">
+    <script>
+        (function () {
+            try {
+                var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+                var isReload = (nav && nav.type === 'reload') || (performance.navigation && performance.navigation.type === 1);
+                if (isReload || !sessionStorage.getItem('vtf_intro_seen_v1')) document.documentElement.classList.add('intro-armed');
+            } catch (error) {
+                document.documentElement.classList.add('intro-armed');
+            }
+        })();
+    </script>
+</head>
+<body id="top" class="service-page">
+    <div class="site-preloader" id="sitePreloader" aria-hidden="true">
+        <div class="preloader-inner">
+            <span class="preloader-logo-wrap">
+                <img class="preloader-logo" src="assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future - Planners and Developers">
+            </span>
+            <p class="preloader-company">The Address To Your</p>
+            <p class="preloader-tagline">new Life Style.</p>
+            <span class="preloader-progress"><span class="preloader-progress-fill" id="preloaderProgressFill"></span></span>
+            <p class="preloader-loading-text" id="preloaderLoadingText">Loading Experience...</p>
+        </div>
+    </div>
+
+    <!-- ================= HEADER / NAVBAR ================= -->
+    <header class="site-header" id="site-header">
+        <nav class="navbar navbar-expand-lg main-nav">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">
+                    <span class="logo-plate">
+                        <img src="assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future - Planners and Developers">
+                    </span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu"
+                        aria-controls="mainMenu" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="toggler-bar"></span>
+                    <span class="toggler-bar"></span>
+                    <span class="toggler-bar"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainMenu">
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
+                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="about.html">About Us</a></li>
+                        <li class="nav-item services-menu">
+                            <button class="nav-link services-toggle active" type="button" aria-expanded="false" aria-controls="services-menu" aria-current="page">Services <span class="services-chevron" aria-hidden="true"></span></button>
+                            <div class="services-dropdown" id="services-menu" hidden>
+                                <div class="services-category"><button type="button" class="services-category-toggle" aria-expanded="false" aria-controls="planning-menu">Planning <span aria-hidden="true">›</span></button><div class="services-submenu" id="planning-menu" hidden><a class="services-category-page" href="planning.html">View all Planning</a><a href="planning.html#2d-plan">2D Plan</a><a href="planning.html#3d-elevation">3D Elevation</a><a href="planning.html#structural-drawing">Structural Drawing</a><a href="planning.html#estimation">Estimation</a><a href="planning.html#interior-design">Interior Design</a></div></div>
+                                <div class="services-category"><button type="button" class="services-category-toggle" aria-expanded="false" aria-controls="approval-menu">Approval Works <span aria-hidden="true">›</span></button><div class="services-submenu" id="approval-menu" hidden><a class="services-category-page" href="approval-works.html">View all Approval Works</a><a href="approval-works.html#municipal-corporation">Municipal Corporation Approvals</a><a href="approval-works.html#town-panchayat-rural">Town Panchayat and Rural Approvals</a><a href="approval-works.html#dtcp-approvals">DTCP Layout &amp; RERA Approval</a></div></div>
+                                <div class="services-category"><button type="button" class="services-category-toggle" aria-expanded="false" aria-controls="construction-menu">Construction Works <span aria-hidden="true">›</span></button><div class="services-submenu" id="construction-menu" hidden><a class="services-category-page" href="construction-works.html">View all Construction Works</a><a href="construction-works.html#residential-building">Residential Building</a><a href="construction-works.html#commercial-building">Commercial Building</a><a href="construction-works.html#renovation-works">Renovation Works</a><a href="construction-works.html#consulting">Consulting</a></div></div>
+                            </div>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="projects.html">Projects</a></li>
+                        <li class="nav-item"><a class="nav-link" href="blogs.html">Blogs</a></li>
+                        <li class="nav-item"><a class="nav-link" href="index.html#construction-pricing">Pricing</a></li>
+                        <li class="nav-item"><a class="nav-link" href="contact.html">Contact Us</a></li>
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-quote" href="contact.html">Get a Quote</a>
+                        </li>
+                    </ul>
+                </div>
+                <a class="header-admin-access" href="admin/login.html" target="_blank" rel="noopener noreferrer" title="Admin Dashboard" aria-label="Admin Dashboard">
+                    <i class="fa fa-user-secret" aria-hidden="true"></i>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ================= OUR SERVICES ================= -->
+    <main>
+    <section class="section services-section bg-soft" id="services">
+        <div class="container">
+            <div class="section-head text-center" data-aos="fade-up">
+                <span class="section-eyebrow">Our Services</span>
+                <h1 class="section-title">Our 3 Main Service Divisions</h1>
+                <p class="section-subtitle">
+                    Choose a main service category below and open the linked sub-services directly.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="0">
+                    <article class="service-card">
+                        <div class="service-media">
+                            <img src="assets/images/services/service-4.jpg" alt="Planning services">
+                        </div>
+                        <div class="service-body">
+                            <span class="service-icon"><i class="fa fa-map-o"></i></span>
+                            <h3 class="service-title">Planning</h3>
+                            <p class="service-text">Design and planning support from concept drawings to technical documentation.</p>
+                            <ul class="service-sub-links">
+                                <li><a href="planning.html#2d-plan">2D Plan</a></li>
+                                <li><a href="planning.html#3d-elevation">3D Elevation</a></li>
+                                <li><a href="planning.html#structural-drawing">Structural Drawing</a></li>
+                                <li><a href="planning.html#estimation">Estimation</a></li>
+                            </ul>
+                            <a href="planning.html" class="service-link">View All Planning <i class="fa fa-long-arrow-right"></i></a>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                    <article class="service-card">
+                        <div class="service-media">
+                            <img src="assets/images/services/service-6.jpg" alt="Approval works services">
+                        </div>
+                        <div class="service-body">
+                            <span class="service-icon"><i class="fa fa-file-text-o"></i></span>
+                            <h3 class="service-title">Approval Works</h3>
+                            <p class="service-text">Regulatory approval support for city, panchayat and DTCP processes.</p>
+                            <ul class="service-sub-links">
+                                <li><a href="approval-works.html#municipal-corporation">Municipal Corporation Approvals</a></li>
+                                <li><a href="approval-works.html#town-panchayat-rural">Town Panchayat and Rural Approvals</a></li>
+                                <li><a href="approval-works.html#dtcp-approvals">DTCP Layout &amp; RERA Approval</a></li>
+                            </ul>
+                            <a href="approval-works.html" class="service-link">View All Approval Works <i class="fa fa-long-arrow-right"></i></a>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                    <article class="service-card">
+                        <div class="service-media">
+                            <img src="assets/images/services/service-2.jpg" alt="Construction works services">
+                        </div>
+                        <div class="service-body">
+                            <span class="service-icon"><i class="fa fa-cogs"></i></span>
+                            <h3 class="service-title">Construction Works</h3>
+                            <p class="service-text">End-to-end construction execution for residential and commercial requirements.</p>
+                            <ul class="service-sub-links">
+                                <li><a href="construction-works.html#residential-building">Residential Building</a></li>
+                                <li><a href="construction-works.html#commercial-building">Commercial Building</a></li>
+                                <li><a href="construction-works.html#renovation-works">Renovation Works</a></li>
+                                <li><a href="construction-works.html#consulting">Consulting</a></li>
+                            </ul>
+                            <a href="construction-works.html" class="service-link">View All Construction Works <i class="fa fa-long-arrow-right"></i></a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    </main>
+    <footer class="site-footer">
+        <div class="footer-bg"></div>
+        <div class="container footer-main">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <span class="logo-plate footer-logo">
+                        <img src="assets/images/footer-logo.png" alt="Vision To Future - Planners and Developers">
+                    </span>
+                    <p class="footer-about">
+                        Vision To Future is a trusted planning and development company creating
+                        residential and commercial spaces with quality, precision and integrity.
+                    </p>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h3 class="footer-heading">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="services.html">Services</a></li>
+                        <li><a href="projects.html">Projects</a></li>
+                        <li><a href="contact.html">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h3 class="footer-heading">Our Services</h3>
+                    <ul class="footer-links">
+                        <li><a href="planning.html">Planning</a></li>
+                        <li><a href="approval-works.html">Approval Works</a></li>
+                        <li><a href="construction-works.html">Construction Works</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h3 class="footer-heading">Get In Touch</h3>
+                    <ul class="footer-contact">
+                        <li><i class="fa fa-map-marker"></i> 19 Sambandar Street, Sasthanagar, S. Alangulam 1st Stop, Madurai - 625017</li>
+                        <li><i class="fa fa-phone"></i> <a href="tel:+919688171916">+91 96881 71916</a></li>
+                        <li><i class="fa fa-envelope"></i> <a href="mailto:admin@vfassociates.com">admin@vfassociates.com</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                    <p class="mb-0">&copy; <span id="year">2026</span> Vision To Future &middot; Planners &amp; Developers. All Rights Reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Vendor JS -->
+    <script src="assets/js/common/bootstrap.bundle.min.js"></script>
+    <!-- Theme JS -->
+    <script src="assets/js/public/main.js"></script>
+    <script src="assets/js/public/motion.js"></script>
+    <script src="assets/js/public/floating-social.js"></script>
+    <script src="assets/js/public/enquiry-popup.js?v=1"></script>
+</body>
+</html>

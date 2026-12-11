@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vision To Future content management dashboard.">
+    <title>Admin Dashboard | Vision To Future</title>
+    <link rel="icon" href="../assets/images/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&family=Rajdhani:wght@400;500;600;700&family=Yantramanav:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/font-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=3">
+    <link rel="stylesheet" href="../assets/css/admin-auth.css">
+    <link rel="stylesheet" href="../assets/css/admin-overview.css?v=3">
+</head>
+<body class="admin-page">
+    <p id="adminAuthStatus" class="admin-auth-status" role="status">Checking your session...</p>
+    <div id="adminDashboard" hidden>
+    <button class="admin-mobile-toggle" id="adminSidebarToggle" type="button" aria-label="Open admin navigation">
+        <i class="fa fa-bars" aria-hidden="true"></i>
+    </button>
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay"></div>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-sidebar-head">
+                <div class="admin-brand">
+                    <img src="../assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future">
+                    <small>Content Management System</small>
+                </div>
+                <button class="admin-sidebar-close" id="adminSidebarClose" type="button" aria-label="Close admin navigation">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <nav class="admin-nav">
+                <button class="admin-nav-link is-active" data-admin-section="dashboard"><i class="fa fa-dashboard"></i> Dashboard</button>
+                <button class="admin-nav-link" data-admin-section="hero-stats"><i class="fa fa-desktop"></i> Website Content</button>
+                <button class="admin-nav-link" data-admin-section="projects"><i class="fa fa-building"></i> Projects</button>
+                <button class="admin-nav-link" data-admin-section="manage"><i class="fa fa-pencil-square-o"></i> Blog Management</button>
+                <button class="admin-nav-link" data-admin-section="categories"><i class="fa fa-tags"></i> Blog Categories</button>
+                <button class="admin-nav-link" data-admin-section="team"><i class="fa fa-users"></i> Team Management</button>
+                <button class="admin-nav-link" data-admin-section="pricing"><i class="fa fa-inr"></i> Pricing Management</button>
+                <a class="admin-nav-link admin-nav-link-back" href="../index.html"><i class="fa fa-arrow-left"></i> Back to Website</a>
+            </nav>
+            <button class="admin-nav-link" id="adminLogout" type="button"><i class="fa fa-sign-out" aria-hidden="true"></i> Logout</button>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div>
+                    <p class="admin-breadcrumb" id="adminBreadcrumb">Admin / Dashboard</p>
+                    <h1 id="adminPageTitle">Dashboard</h1>
+                </div>
+                <div class="admin-topbar-actions">
+                    <form id="adminGlobalSearchForm" class="admin-search-form" role="search">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input id="adminGlobalSearchInput" type="search" class="form-control" aria-label="Search projects, blogs and team" placeholder="Search projects, blogs and team...">
+                    </form>
+                    <button class="admin-icon-btn" id="adminThemeToggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+                        <i class="fa fa-moon-o" aria-hidden="true"></i>
+                    </button>
+                    <div class="admin-dropdown">
+                        <button class="admin-icon-btn" type="button" data-admin-dropdown="notifications" title="Notifications" aria-label="Notifications">
+                            <i class="fa fa-bell-o" aria-hidden="true"></i>
+                            <span class="admin-dot"></span>
+                        </button>
+                        <div class="admin-dropdown-menu" id="admin-dropdown-notifications">
+                            <strong>Notifications</strong>
+                            <button type="button" class="admin-dropdown-item" data-admin-section-jump="manage">Manage published blogs</button>
+                            <button type="button" class="admin-dropdown-item" data-admin-section-jump="projects">Review project updates</button>
+                        </div>
+                    </div>
+                    <div class="admin-dropdown">
+                        <button class="admin-profile-btn" type="button" data-admin-dropdown="profile" aria-label="Admin profile menu">
+                            <span class="admin-profile-avatar"><i class="fa fa-user"></i></span>
+                            <span class="admin-profile-text">
+                                <strong>Admin</strong>
+                                <small>Dashboard</small>
+                            </span>
+                            <i class="fa fa-angle-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="admin-dropdown-menu" id="admin-dropdown-profile">
+                            <strong>Profile</strong>
+                            <button type="button" class="admin-dropdown-item" data-admin-section-jump="team">Team Management</button>
+                            <a class="admin-dropdown-item" href="../index.html">Back to Website</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <p class="admin-notice" id="adminNotice"></p>
+
+            <section class="admin-section" id="admin-section-dashboard">
+                <div class="ov-welcome">
+                    <svg class="ov-blueprint" viewBox="0 0 540 240" fill="none" aria-hidden="true">
+                        <path d="M70 240V100L190 30l110 64v146M190 30v210M70 135l120-70 110 64M70 170l120-70 110 64M70 205l120-70 110 64M300 240V64l90-52 90 52v176M390 12v228M300 100l90-52 90 52M300 136l90-52 90 52M300 172l90-52 90 52M300 208l90-52 90 52M20 235h500"/>
+                        <path class="ov-blueprint-measure" d="M30 100V12h160M20 100h20M190 2v20"/>
+                    </svg>
+                    <div class="ov-welcome-copy">
+                        <p class="ov-eyebrow"><span></span> YOUR VISION, IN FOCUS</p>
+                        <h2>Welcome Back, Administrator!</h2>
+                        <p>Here's what's happening with Vision To Future.</p>
+                        <time id="overviewDate"></time>
+                    </div>
+                    <button class="ov-button ov-button-gold" type="button" data-admin-section-jump="projects" data-overview-target="projects" data-overview-focus="projectName"><i class="fa fa-plus" aria-hidden="true"></i> Quick Add Project</button>
+                </div>
+
+                <div class="ov-toolbar">
+                    <p id="overviewLoadStatus" role="status" aria-live="polite">Loading saved website data...</p>
+                    <button class="ov-refresh" id="overviewRefresh" type="button" disabled><i class="fa fa-refresh" aria-hidden="true"></i> Refresh</button>
+                </div>
+
+                <div class="ov-cleanup">
+                    <div>
+                        <p>R2 cleanup deletes only eligible files no longer referenced by saved content.</p>
+                        <p id="mediaCleanupStatus" role="status" aria-live="polite"></p>
+                    </div>
+                    <button class="ov-refresh" id="retryMediaCleanupBtn" type="button"><i class="fa fa-refresh" aria-hidden="true"></i> Retry R2 Cleanup</button>
+                </div>
+
+                <div class="ov-stats" aria-label="Website statistics">
+                    <article class="ov-stat"><div class="ov-stat-top"><span class="ov-stat-icon"><i class="fa fa-building-o" aria-hidden="true"></i></span><span class="ov-stat-index">01</span></div><strong id="overviewTotal" class="ov-stat-value ov-skeleton" aria-label="Loading">--</strong><h3>Total Projects</h3><p>Your complete portfolio</p></article>
+                    <article class="ov-stat ov-stat-gold"><div class="ov-stat-top"><span class="ov-stat-icon"><i class="fa fa-check-square-o" aria-hidden="true"></i></span><span class="ov-stat-index">02</span></div><strong id="overviewDelivered" class="ov-stat-value ov-skeleton" aria-label="Loading">--</strong><h3>Delivered Projects</h3><p>Visions brought to life</p></article>
+                    <article class="ov-stat"><div class="ov-stat-top"><span class="ov-stat-icon"><i class="fa fa-cubes" aria-hidden="true"></i></span><span class="ov-stat-index">03</span></div><strong id="overviewOngoing" class="ov-stat-value ov-skeleton" aria-label="Loading">--</strong><h3>Ongoing Projects</h3><p>The future taking shape</p></article>
+                    <article class="ov-stat ov-stat-gold"><div class="ov-stat-top"><span class="ov-stat-icon"><i class="fa fa-file-text-o" aria-hidden="true"></i></span><span class="ov-stat-index">04</span></div><strong id="overviewBlogs" class="ov-stat-value ov-skeleton" aria-label="Loading">--</strong><h3>Published Blogs</h3><p>Insights shared with the world</p></article>
+                    <article class="ov-stat"><div class="ov-stat-top"><span class="ov-stat-icon"><i class="fa fa-users" aria-hidden="true"></i></span><span class="ov-stat-index">05</span></div><strong id="overviewTeam" class="ov-stat-value ov-skeleton" aria-label="Loading">--</strong><h3>Team Members</h3><p>The people behind the progress</p></article>
+                </div>
+
+                <div class="ov-analytics">
+                    <article class="ov-card">
+                        <div class="ov-card-heading"><div><p class="ov-kicker">PORTFOLIO AT A GLANCE</p><h3>Project Status Overview</h3></div><span class="ov-heading-icon"><i class="fa fa-pie-chart" aria-hidden="true"></i></span></div>
+                        <div id="overviewStatusChart" class="ov-status-chart"><div class="ov-skeleton ov-skeleton-donut" aria-label="Loading project distribution"></div></div>
+                        <div id="overviewStatusLegend" class="ov-status-legend"></div>
+                        <p class="ov-footnote">Ongoing includes projects in planning and on hold.</p>
+                    </article>
+                    <article class="ov-card ov-growth-card">
+                        <div class="ov-card-heading"><div><p class="ov-kicker">BUILDING MOMENTUM</p><h3>Project Growth Analytics</h3></div><div><label class="ov-sr-only" for="overviewRange">Project analytics date range</label><select id="overviewRange" class="ov-range"><option value="6">Last 6 months</option><option value="12">Last 12 months</option><option value="24">Last 24 months</option></select></div></div>
+                        <div id="overviewGrowthLegend" class="ov-chart-legend"></div>
+                        <div id="overviewGrowthChart" class="ov-growth-chart"><div class="ov-skeleton ov-skeleton-chart" aria-label="Loading project growth"></div></div>
+                        <p id="overviewChartTooltip" class="ov-tooltip" role="status" aria-live="polite"></p>
+                        <p id="overviewGrowthNote" class="ov-footnote"></p>
+                    </article>
+                </div>
+
+                <article class="ov-card ov-recent-card">
+                    <div class="ov-card-heading"><div><p class="ov-kicker">FROM THE GROUND UP</p><h3>Recent Projects</h3></div><button type="button" class="ov-text-button" data-admin-section-jump="projects" data-overview-target="projects">View All Projects <i class="fa fa-arrow-right" aria-hidden="true"></i></button></div>
+                    <div id="overviewRecentProjects"><div class="ov-skeleton ov-skeleton-row" aria-label="Loading recent projects"></div><div class="ov-skeleton ov-skeleton-row" aria-hidden="true"></div><div class="ov-skeleton ov-skeleton-row" aria-hidden="true"></div></div>
+                </article>
+
+                <div class="ov-bottom-grid">
+                    <article class="ov-card">
+                        <div class="ov-card-heading"><div><p class="ov-kicker">MAKE YOUR NEXT MOVE</p><h3>Quick Actions</h3></div><span class="ov-heading-icon"><i class="fa fa-bolt" aria-hidden="true"></i></span></div>
+                        <div class="ov-actions">
+                            <button type="button" data-admin-section-jump="projects" data-overview-target="projects" data-overview-focus="projectName"><span class="ov-action-icon"><i class="fa fa-building-o" aria-hidden="true"></i></span><span><strong>Add New Project</strong><small>Build your growing portfolio</small></span><i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+                            <button type="button" data-admin-section-jump="add" data-overview-target="add" data-overview-focus="blogTitle"><span class="ov-action-icon"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></span><span><strong>Create New Blog</strong><small>Share your expertise and ideas</small></span><i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+                            <button type="button" data-admin-section-jump="team" data-overview-target="team" data-overview-focus="teamName"><span class="ov-action-icon"><i class="fa fa-user-plus" aria-hidden="true"></i></span><span><strong>Add Team Member</strong><small>Introduce the people who build</small></span><i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+                        </div>
+                    </article>
+                    <article class="ov-card">
+                        <div class="ov-card-heading"><div><p class="ov-kicker">YOUR WEBSITE, EVOLVING</p><h3>Recent Website Updates</h3></div><span class="ov-heading-icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span></div>
+                        <div id="overviewUpdates"><div class="ov-skeleton ov-skeleton-row" aria-label="Loading content updates"></div><div class="ov-skeleton ov-skeleton-row" aria-hidden="true"></div></div>
+                        <p id="overviewUpdatesNote" class="ov-footnote"></p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="admin-section" id="admin-section-manage" hidden>
+                <div class="admin-card">
+                    <div class="row g-3">
+                        <div class="col-lg-5"><input id="manageSearchInput" type="search" class="form-control" aria-label="Search blogs" placeholder="Search blogs..."></div>
+                        <div class="col-lg-4"><select id="manageCategoryFilter" class="form-select" aria-label="Filter blogs by category"></select></div>
+                        <div class="col-lg-3">
+                            <select id="manageStatusFilter" class="form-select" aria-label="Filter blogs by status">
+                                <option value="">All Status</option>
+                                <option value="published">Published</option>
+                                <option value="draft">Draft</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive mt-4">
+                        <table class="table admin-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Blog Title</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manageBlogRows"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-section" id="admin-section-add" hidden>
+                <div class="admin-card">
+                    <h2 class="admin-card-title" id="blogEditorHeading">Manage Blog Articles</h2>
+                    <p id="blogLoadStatus" role="status" aria-live="polite"></p>
+                    <button id="retryBlogUploadBtn" type="button" class="btn btn-outline-custom mb-3" hidden>Retry Upload</button>
+                    <p class="admin-note">Existing browser-local blogs and media are not imported automatically.</p>
+                    <form id="blogEditorForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-lg-8">
+                                <label for="blogTitle" class="form-label">Blog Title</label>
+                                <input id="blogTitle" type="text" class="form-control" required>
+                            </div>
+                            <div class="col-lg-4">
+                                <label for="blogSlug" class="form-label">URL Slug</label>
+                                <input id="blogSlug" type="text" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label for="blogShortDescription" class="form-label">Short Description (optional)</label>
+                                <textarea id="blogShortDescription" rows="3" class="form-control"></textarea>
+                            </div>
+                            <div class="col-lg-4">
+                                <label for="blogCategory" class="form-label">Category</label>
+                                <select id="blogCategory" class="form-select" required></select>
+                            </div>
+                            <div class="col-lg-4">
+                                <label for="blogAuthor" class="form-label">Author Name</label>
+                                <input id="blogAuthor" type="text" class="form-control" required>
+                            </div>
+                            <div class="col-lg-4 d-flex align-items-end">
+                                <button type="button" class="btn btn-outline-custom w-100" id="previewBlogBtn">Preview Blog</button>
+                            </div>
+                            <div class="col-12">
+                                <div id="blogContentLabel" class="form-label">Full Blog Content</div>
+                                <div class="editor-toolbar">
+                                    <button type="button" data-editor-cmd="bold" aria-label="Bold"><i class="fa fa-bold" aria-hidden="true"></i></button>
+                                    <button type="button" data-editor-cmd="italic" aria-label="Italic"><i class="fa fa-italic" aria-hidden="true"></i></button>
+                                    <button type="button" data-editor-cmd="formatBlock" data-editor-value="h2">H2</button>
+                                    <button type="button" data-editor-cmd="formatBlock" data-editor-value="h3">H3</button>
+                                    <button type="button" data-editor-cmd="insertUnorderedList" aria-label="Bulleted list"><i class="fa fa-list-ul" aria-hidden="true"></i></button>
+                                    <button type="button" data-editor-cmd="insertOrderedList" aria-label="Numbered list"><i class="fa fa-list-ol" aria-hidden="true"></i></button>
+                                    <button type="button" data-editor-cmd="createLink" aria-label="Insert link"><i class="fa fa-link" aria-hidden="true"></i></button>
+                                    <button type="button" data-editor-cmd="insertImageUrl" aria-label="Insert image URL"><i class="fa fa-picture-o" aria-hidden="true"></i></button>
+                                    <button type="button" data-editor-cmd="insertVideoUrl" aria-label="Insert video URL"><i class="fa fa-play-circle-o" aria-hidden="true"></i></button>
+                                </div>
+                                <div id="blogContentEditor" class="blog-content-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="blogContentLabel"></div>
+                            </div>
+                        </div>
+
+                        <div class="admin-media-block">
+                            <h3>Featured Image or Video</h3>
+                            <div class="media-upload-grid">
+                                <label id="featuredDropZone" class="upload-drop-zone">
+                                    <input id="featuredFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.mov,image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden>
+                                    <i class="fa fa-cloud-upload"></i>
+                                    <span>Drag & drop featured media or click to browse</span>
+                                </label>
+                                <button id="openMediaPickerFeatured" type="button" class="btn btn-outline-custom">Select from Library</button>
+                            </div>
+                            <div id="selectedFeaturedMedia" class="selected-media-grid"></div>
+                        </div>
+
+                        <div class="admin-media-block">
+                            <h3>Additional Images</h3>
+                            <div class="media-upload-grid">
+                                <label id="imagesDropZone" class="upload-drop-zone">
+                                    <input id="additionalImagesInput" type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+                                    <i class="fa fa-image"></i>
+                                    <span>Drag & drop multiple images or click to browse</span>
+                                </label>
+                                <button id="openMediaPickerImages" type="button" class="btn btn-outline-custom">Select from Library</button>
+                            </div>
+                            <div id="selectedAdditionalImages" class="selected-media-grid"></div>
+                        </div>
+
+                        <div class="admin-media-block">
+                            <h3>Video Upload</h3>
+                            <div class="media-upload-grid">
+                                <label id="videosDropZone" class="upload-drop-zone">
+                                    <input id="videoUploadInput" type="file" multiple accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime" hidden>
+                                    <i class="fa fa-video-camera"></i>
+                                    <span>Drag & drop short videos or click to browse</span>
+                                </label>
+                                <button id="openMediaPickerVideos" type="button" class="btn btn-outline-custom">Select from Library</button>
+                            </div>
+                            <div id="selectedVideos" class="selected-media-grid"></div>
+                        </div>
+
+                        <div class="row g-3 mt-2">
+                            <div class="col-lg-6">
+                                <label for="blogSeoTitle" class="form-label">SEO Title</label>
+                                <input id="blogSeoTitle" type="text" class="form-control">
+                            </div>
+                            <div class="col-lg-6">
+                                <label for="blogSeoDescription" class="form-label">SEO Description</label>
+                                <textarea id="blogSeoDescription" rows="2" class="form-control"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="admin-form-actions">
+                            <button id="saveDraftBtn" type="button" class="btn btn-outline-custom">Save as Draft</button>
+                            <button id="publishBlogBtn" type="button" class="btn btn-primary-custom">Publish Blog</button>
+                            <button id="clearBlogFormBtn" type="button" class="btn btn-light-custom">Reset</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="admin-section" id="admin-section-media" hidden>
+                <div class="admin-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                        <h2 class="admin-card-title mb-0">Media Library</h2>
+                        <select id="mediaTypeTabs" class="form-select admin-media-filter" aria-label="Filter media by type">
+                            <option value="all">All Media</option>
+                            <option value="image">Images</option>
+                            <option value="video">Videos</option>
+                        </select>
+                    </div>
+                    <div id="mediaLibraryGrid" class="media-library-grid"></div>
+                </div>
+            </section>
+
+            <section class="admin-section" id="admin-section-categories" hidden>
+                <div class="admin-card">
+                    <form id="categoryForm" class="row g-3 mb-4">
+                        <input id="categoryEditId" type="hidden">
+                        <div class="col-lg-9">
+                            <input id="categoryNameInput" type="text" class="form-control" aria-label="Category name" placeholder="Enter category name" required>
+                        </div>
+                        <div class="col-lg-3">
+                            <button id="saveCategoryBtn" type="submit" class="btn btn-primary-custom w-100">Add Category</button>
+                        </div>
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table admin-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Category Name</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoryRows"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-section" id="admin-section-team" hidden>
+                <div class="admin-card">
+                    <p id="teamStatus" role="status" aria-live="polite">Loading team members...</p>
+                    <button id="retryTeamLoadBtn" class="btn btn-outline-custom btn-sm" type="button" disabled>Retry Loading</button>
+                    <form id="teamMemberForm" class="row g-3">
+                        <input id="teamEditIndex" type="hidden">
+                        <div class="col-lg-4">
+                            <label for="teamName" class="form-label">Full Name</label>
+                            <input id="teamName" class="form-control" type="text" placeholder="Enter full name" required>
+                        </div>
+                        <div class="col-lg-4">
+                            <label for="teamRole" class="form-label">Designation</label>
+                            <input id="teamRole" class="form-control" type="text" placeholder="e.g. Senior Project Engineer" required>
+                        </div>
+                        <div class="col-lg-4">
+                            <label for="teamExperience" class="form-label">Professional Experience</label>
+                            <input id="teamExperience" class="form-control" type="text" placeholder="e.g. 8+ years">
+                        </div>
+                        <div class="col-lg-4">
+                            <label for="teamDisplayOrder" class="form-label">Display Order</label>
+                            <input id="teamDisplayOrder" class="form-control" type="number" min="1" step="1" placeholder="1">
+                            <small class="text-muted">Lower numbers appear first; leave blank to place the member after numbered entries.</small>
+                        </div>
+                        <div class="col-12">
+                            <label for="teamBio" class="form-label">Short Biography (optional)</label>
+                            <textarea id="teamBio" class="form-control" rows="3" placeholder="Brief profile summary"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="teamSkills" class="form-label">Skills / Specialization</label>
+                            <input id="teamSkills" class="form-control" type="text" placeholder="e.g. RCC, Site Planning, Client Coordination">
+                        </div>
+                        <div class="col-lg-4 d-flex align-items-end">
+                            <div class="form-check">
+                                <input id="teamDirector" class="form-check-input" type="checkbox">
+                                <label for="teamDirector" class="form-check-label">Mark as Managing Director</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="teamImageInput" class="form-label">Profile Image</label>
+                            <input id="teamImage" class="form-control" type="hidden">
+                            <div id="teamImageDropZone" class="admin-upload-dropzone is-avatar" tabindex="0" role="button" aria-label="Upload team profile image">
+                                <div class="admin-upload-dropzone__icon"><i class="fa fa-cloud-upload" aria-hidden="true"></i></div>
+                                <div class="admin-upload-dropzone__text">
+                                    <strong>Drag and drop profile image</strong>
+                                    <small>Supported: JPG, JPEG, PNG, WebP</small>
+                                </div>
+                                <button id="teamImageBrowseBtn" class="btn btn-outline-custom btn-sm" type="button">Browse Files</button>
+                                <input id="teamImageInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+                            </div>
+                            <div id="teamImagePreview" class="admin-upload-preview is-avatar"></div>
+                        </div>
+                        <div class="col-12 d-flex gap-2 flex-wrap">
+                            <button id="saveTeamMemberBtn" class="btn btn-primary-custom" type="submit">Add Team Member</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive mt-4">
+                        <table class="table admin-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Experience</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teamAdminRows"></tbody>
+                        </table>
+                    </div>
+                    <div class="admin-form-actions">
+                        <button id="saveTeamChangesBtn" class="btn btn-primary-custom" type="button">Save Team Changes</button>
+                        <button id="resetTeamChangesBtn" class="btn btn-outline-custom" type="button">Clear Team Data</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-section" id="admin-section-pricing" hidden>
+                <div class="admin-card">
+                    <p class="mb-3 text-muted">Manage the Basic, Modern and Premium packages. Set the price to zero to display "Contact us for pricing".</p>
+                    <p id="pricingAdminNotice" role="status" aria-live="polite"></p>
+                    <form id="adminUnifiedPricingForm" class="row g-4"></form>
+                </div>
+            </section>
+
+            <section class="admin-section" id="admin-section-hero-stats" hidden>
+                <div class="admin-card">
+                    <p class="mb-3 text-muted">Update homepage counters. Stat 1 Value also sets the years of experience on the About page.</p>
+                    <p id="heroStatsNotice" role="status" aria-live="polite">Loading website statistics...</p>
+                    <form id="heroStatsForm" class="row g-3">
+                        <div class="col-lg-6">
+                            <label for="heroStat1Value" class="form-label">Stat 1 Value</label>
+                            <input id="heroStat1Value" class="form-control" type="text" placeholder="e.g. 25+">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="heroStat1Label" class="form-label">Stat 1 Label</label>
+                            <input id="heroStat1Label" class="form-control" type="text" placeholder="e.g. Years of Experience">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="heroStat2Value" class="form-label">Stat 2 Value</label>
+                            <input id="heroStat2Value" class="form-control" type="text" placeholder="e.g. 120+">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="heroStat2Label" class="form-label">Stat 2 Label</label>
+                            <input id="heroStat2Label" class="form-control" type="text" placeholder="e.g. Projects Completed">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="heroStat3Value" class="form-label">Stat 3 Value</label>
+                            <input id="heroStat3Value" class="form-control" type="text" placeholder="e.g. 300+">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="heroStat3Label" class="form-label">Stat 3 Label</label>
+                            <input id="heroStat3Label" class="form-control" type="text" placeholder="e.g. Happy Clients">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="heroStat4Value" class="form-label">Stat 4 Value</label>
+                            <input id="heroStat4Value" class="form-control" type="text" placeholder="e.g. 15+">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="heroStat4Label" class="form-label">Stat 4 Label</label>
+                            <input id="heroStat4Label" class="form-control" type="text" placeholder="e.g. Expert Team">
+                        </div>
+                    </form>
+                    <div class="admin-form-actions">
+                        <button id="saveHeroStatsBtn" class="btn btn-primary-custom" type="button">Save Hero Stats</button>
+                        <button id="resetHeroStatsBtn" class="btn btn-outline-custom" type="button">Clear Hero Stats</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-section" id="admin-section-projects" hidden>
+                <div class="admin-card">
+                    <p id="projectsStatus" role="status" aria-live="polite"></p>
+                    <p class="admin-note">Projects previously saved in this browser are not automatically imported. Re-enter them here before saving.</p>
+                    <button id="retryProjectsLoadBtn" class="btn btn-outline-custom btn-sm" type="button" hidden>Retry loading projects</button>
+                    <form id="projectItemForm" class="row g-3">
+                        <input id="projectEditIndex" type="hidden">
+                        <div class="col-lg-4">
+                            <label for="projectName" class="form-label">Project Title</label>
+                            <input id="projectName" class="form-control" type="text" placeholder="Enter project title" required>
+                        </div>
+                        <div class="col-lg-4">
+                            <label for="projectCategory" class="form-label">Project Category</label>
+                            <input id="projectCategory" class="form-control" type="text" placeholder="Residential / Commercial / Industrial">
+                        </div>
+                        <div class="col-lg-4">
+                            <label for="projectLocation" class="form-label">Project Location</label>
+                            <input id="projectLocation" class="form-control" type="text" placeholder="City, Area" required>
+                        </div>
+                        <div class="col-lg-3">
+                            <label for="projectLifecycleStatus" class="form-label">Project Status</label>
+                            <select id="projectLifecycleStatus" class="form-select">
+                                <option value="planning">Planning</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                                <option value="on_hold">On Hold</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-3">
+                            <label for="projectProgressPercent" class="form-label">Progress %</label>
+                            <input id="projectProgressPercent" class="form-control" type="number" min="0" max="100" step="1" value="100">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="projectProgressLabel" class="form-label">Progress Label</label>
+                            <input id="projectProgressLabel" class="form-control" type="text" placeholder="e.g., 45% complete">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="projectBuiltUpArea" class="form-label">Built-up Area</label>
+                            <input id="projectBuiltUpArea" class="form-control" type="text" placeholder="e.g. 4200 sq. ft.">
+                        </div>
+                        <div class="col-12">
+                            <label for="projectImageInput" class="form-label">Project Cover Image</label>
+                            <input id="projectImage" class="form-control" type="hidden">
+                            <div id="projectImageDropZone" class="admin-upload-dropzone" tabindex="0" role="button" aria-label="Upload project cover image">
+                                <div class="admin-upload-dropzone__icon"><i class="fa fa-cloud-upload" aria-hidden="true"></i></div>
+                                <div class="admin-upload-dropzone__text">
+                                    <strong>Drag and drop cover image</strong>
+                                    <small>Supported: JPG, JPEG, PNG, WebP (max 8 MB)</small>
+                                </div>
+                                <button id="projectImageBrowseBtn" class="btn btn-outline-custom btn-sm" type="button">Browse Files</button>
+                                <input id="projectImageInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+                            </div>
+                            <div id="projectImagePreview" class="admin-upload-preview"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="projectGalleryInput" class="form-label">Project Gallery Images</label>
+                            <input id="projectGalleryImages" class="form-control" type="hidden">
+                            <div id="projectGalleryDropZone" class="admin-upload-dropzone" tabindex="0" role="button" aria-label="Upload project gallery images">
+                                <div class="admin-upload-dropzone__icon"><i class="fa fa-files-o" aria-hidden="true"></i></div>
+                                <div class="admin-upload-dropzone__text">
+                                    <strong>Drag and drop multiple gallery images</strong>
+                                    <small>Supported: JPG, JPEG, PNG, WebP (max 8 MB each)</small>
+                                </div>
+                                <button id="projectGalleryBrowseBtn" class="btn btn-outline-custom btn-sm" type="button">Browse Files</button>
+                                <input id="projectGalleryInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>
+                            </div>
+                            <div id="projectGalleryPreview" class="admin-upload-preview"></div>
+                        </div>
+                        <div class="col-12">
+                            <label for="projectDescription" class="form-label">Project Description</label>
+                            <textarea id="projectDescription" class="form-control" rows="2" placeholder="Short public description"></textarea>
+                        </div>
+                        <div class="col-lg-4 d-flex align-items-end">
+                            <div class="form-check">
+                                <input id="projectFeatured" class="form-check-input" type="checkbox">
+                                <label for="projectFeatured" class="form-check-label">Featured Project</label>
+                            </div>
+                        </div>
+                        <div class="col-12 d-flex gap-2 flex-wrap">
+                            <button id="saveProjectItemBtn" class="btn btn-primary-custom" type="submit">Add Project</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive mt-4">
+                        <table class="table admin-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Project</th>
+                                    <th>Location</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Progress</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminProjectsRows"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="admin-form-actions">
+                        <button id="saveProjectsAllBtn" class="btn btn-primary-custom" type="button">Save Project Changes</button>
+                        <button id="resetProjectsAllBtn" class="btn btn-outline-custom" type="button">Clear Project Data</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="adminToastRoot" class="admin-toast-root" aria-live="polite" aria-atomic="false"></div>
+    </div>
+
+    <script src="../assets/js/admin/auth-client.js?v=2"></script>
+    <script src="../assets/js/admin/dashboard-auth.js?v=13"></script>
+</body>
+</html>

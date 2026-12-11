@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Sign In | Vision To Future</title>
+    <link rel="icon" href="../assets/images/favicon.ico">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <meta name="theme-color" content="#091c34">
+    <link rel="stylesheet" href="../assets/css/admin-auth.css?v=2">
+</head>
+<body class="admin-auth-page">
+    <svg class="auth-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="auth-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+        <symbol id="auth-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+        <symbol id="auth-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    </svg>
+    <main class="auth-layout">
+        <section class="auth-brand" aria-labelledby="authBrandHeading">
+            <div class="auth-photo" aria-hidden="true"></div>
+            <div class="auth-blueprint" aria-hidden="true"></div>
+            <svg class="auth-architecture" viewBox="0 0 600 700" fill="none" aria-hidden="true">
+                <path d="M80 660V330l170-100 150 87v343M250 230v430M80 380l170-100 150 87M80 430l170-100 150 87M80 480l170-100 150 87M80 530l170-100 150 87M80 580l170-100 150 87M400 660V180l100-58v538M400 240l100-58M400 300l100-58M400 360l100-58M400 420l100-58M400 480l100-58M400 540l100-58M400 600l100-58M30 660h530"/>
+                <path class="auth-dimension" d="M30 330V110h470M20 330h20M490 100v20M250 90v40"/>
+            </svg>
+            <span class="auth-geometry auth-geometry-one" aria-hidden="true"></span>
+            <span class="auth-geometry auth-geometry-two" aria-hidden="true"></span>
+            <a class="auth-logo" href="../index.html" aria-label="Vision To Future website">
+                <img src="../assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future" width="2000" height="650">
+            </a>
+            <div class="auth-brand-copy">
+                <p class="auth-eyebrow"><span></span> VISION. PRECISION. PROGRESS.</p>
+                <h1 id="authBrandHeading">Building Your Vision.<br><em>Creating Your Future.</em></h1>
+                <p class="auth-brand-welcome">Welcome to the Vision To Future Administration Portal.</p>
+                <p class="auth-brand-description">One workspace to shape what comes next. Manage your construction projects, services, blogs and company information with confidence.</p>
+                <div class="auth-brand-tags" aria-label="Our expertise">
+                    <span>Architecture</span><span>Engineering</span><span>Construction</span>
+                </div>
+            </div>
+            <footer class="auth-brand-footer">
+                <span>&copy; 2026 Vision To Future. All Rights Reserved.</span>
+                <span class="auth-edition">ADMINISTRATION / 01</span>
+            </footer>
+        </section>
+
+        <section class="auth-form-panel" aria-labelledby="authLoginHeading">
+            <div class="auth-panel-top"><span class="auth-portal-label">VTF / ADMIN PORTAL</span><a href="../index.html">Back to website <span aria-hidden="true">&#8599;</span></a></div>
+            <div class="auth-form-wrap">
+                <a class="auth-mobile-logo" href="../index.html" aria-label="Vision To Future website">
+                    <img src="../assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future" width="2000" height="650">
+                </a>
+                <div class="admin-auth-card">
+                    <div class="auth-card-top">
+                        <span class="auth-access-icon"><svg aria-hidden="true"><use href="#auth-lock"/></svg></span>
+                        <span class="auth-private-label"><span></span> PRIVATE WORKSPACE</span>
+                    </div>
+                    <p class="auth-card-eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
+                    <h2 id="authLoginHeading">Welcome Back!</h2>
+                    <p class="auth-card-description">Sign in to access your administration dashboard.</p>
+                    <form id="adminLoginForm" novalidate>
+                        <label class="form-label" for="adminUsername">Username / Email</label>
+                        <div class="auth-input-wrap">
+                            <svg class="auth-input-icon" aria-hidden="true"><use href="#auth-user"/></svg>
+                            <input id="adminUsername" class="form-control" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="256" placeholder="Enter your administrator username" aria-describedby="loginNotice" required>
+                        </div>
+                        <label class="form-label" for="adminPassword">Password</label>
+                        <div class="auth-input-wrap">
+                            <svg class="auth-input-icon" aria-hidden="true"><use href="#auth-lock"/></svg>
+                            <input id="adminPassword" class="form-control" type="password" autocomplete="current-password" maxlength="1024" placeholder="Enter your password" aria-describedby="loginNotice" required>
+                            <button id="showAdminPassword" class="auth-password-toggle" type="button" aria-label="Show password" aria-controls="adminPassword" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="auth-eye-slash" d="m3 3 18 18"/></svg>
+                            </button>
+                        </div>
+                        <div class="auth-remember">
+                            <input id="rememberAdminUsername" class="form-check-input" type="checkbox" aria-describedby="rememberUsernameHelp">
+                            <label for="rememberAdminUsername">Remember my username</label>
+                        </div>
+                        <p id="rememberUsernameHelp" class="auth-field-help">On this device only. Your password is never saved by this page.</p>
+                        <p class="admin-auth-notice" id="loginNotice" role="alert" aria-atomic="true"></p>
+                        <button class="auth-submit" id="adminLoginButton" type="submit">
+                            <span class="auth-button-spinner" aria-hidden="true"></span>
+                            <span id="adminLoginButtonLabel">Sign In</span>
+                            <svg class="auth-button-arrow" aria-hidden="true"><use href="#auth-arrow"/></svg>
+                        </button>
+                    </form>
+                    <div class="auth-security"><svg aria-hidden="true"><use href="#auth-lock"/></svg><span>Secure Administrator Access</span></div>
+                </div>
+                <p class="auth-access-note">Authorized personnel only.<br>For access assistance, contact your website administrator.</p>
+            </div>
+            <footer class="auth-panel-footer"><span>Designed to build. Built to inspire.</span><span class="auth-mobile-copyright">&copy; 2026 Vision To Future. All Rights Reserved.</span></footer>
+        </section>
+    </main>
+    <noscript><p class="auth-noscript" role="alert">JavaScript is required for secure sign-in. Please enable it and reload this page.</p></noscript>
+    <script src="../assets/js/admin/auth-client.js"></script>
+    <script src="../assets/js/admin/login.js?v=2"></script>
+</body>
+</html>

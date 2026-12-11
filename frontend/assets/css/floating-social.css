@@ -1,0 +1,221 @@
+.vtf-floating-social {
+    position: fixed;
+    right: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.vtf-floating-social__link {
+    --brand-shadow: rgba(0, 0, 0, 0.22);
+    --brand-glow: rgba(255, 255, 255, 0.25);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 10px 24px var(--brand-shadow);
+    transform: translateZ(0);
+    transition: transform 0.28s ease, box-shadow 0.28s ease, filter 0.28s ease;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    pointer-events: auto;
+    animation: vtfFloatDrift 4.2s ease-in-out infinite;
+}
+
+.vtf-floating-social__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 var(--brand-glow);
+    opacity: 0;
+    animation: vtfPulseGlow 3.8s ease-out infinite;
+    z-index: -1;
+}
+
+.vtf-floating-social__link i {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.vtf-floating-social__link--whatsapp {
+    background: #25D366;
+    --brand-shadow: rgba(37, 211, 102, 0.44);
+    --brand-glow: rgba(37, 211, 102, 0.42);
+}
+
+.vtf-floating-social__link--instagram {
+    background: linear-gradient(135deg, #5B2EFF 0%, #C13584 52%, #F58529 100%);
+    --brand-shadow: rgba(193, 53, 132, 0.4);
+    --brand-glow: rgba(245, 133, 41, 0.38);
+    animation-delay: 0.2s;
+}
+
+.vtf-floating-social__link--instagram::after {
+    animation-delay: 0.7s;
+}
+
+.vtf-floating-social__link:hover,
+.vtf-floating-social__link:focus-visible {
+    transform: translateY(-4px) scale(1.08);
+    box-shadow: 0 14px 30px var(--brand-shadow), 0 0 0 7px var(--brand-glow);
+    filter: saturate(1.08);
+    text-decoration: none;
+}
+
+.vtf-floating-social__link:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+.vtf-floating-social__link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+@keyframes vtfFloatDrift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+@keyframes vtfPulseGlow {
+    0% { opacity: 0; box-shadow: 0 0 0 0 var(--brand-glow); }
+    12% { opacity: 0.42; }
+    100% { opacity: 0; box-shadow: 0 0 0 14px rgba(0, 0, 0, 0); }
+}
+
+.vtf-floating-thinkpixel {
+    position: fixed;
+    left: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index: 998;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #141414;
+    border: 1px solid rgba(255, 147, 28, .55);
+    color: #ff9a2c;
+    font: 700 12px/1 var(--heading, "Rajdhani", sans-serif);
+    letter-spacing: .02em;
+    text-decoration: none;
+    box-shadow: 0 0 18px rgba(255, 154, 44, .48), 0 8px 18px rgba(0, 0, 0, .28);
+    animation: thinkpixelFloat 3s ease-in-out infinite;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+.vtf-floating-thinkpixel i {
+    font-size: 13px;
+    line-height: 1;
+}
+
+.vtf-floating-thinkpixel:hover,
+.vtf-floating-thinkpixel:focus-visible {
+    color: #141414;
+    background: #ff9a2c;
+    border-color: #ff9a2c;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(255, 154, 44, .35);
+    text-decoration: none;
+}
+
+.vtf-floating-thinkpixel:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, .9);
+    outline-offset: 3px;
+}
+@keyframes thinkpixelFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+.vtf-floating-thinkpixel.is-entry-promo {
+    animation: thinkpixelEntryPulse 1s ease-in-out 0s 4;
+    box-shadow: 0 0 0 0 rgba(255, 154, 44, .45), 0 12px 26px rgba(255, 154, 44, .4);
+}
+
+@keyframes thinkpixelEntryPulse {
+    0% { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(255, 154, 44, .45), 0 10px 24px rgba(255, 154, 44, .36); }
+    50% { transform: translateY(-2px) scale(1.05); box-shadow: 0 0 0 10px rgba(255, 154, 44, 0), 0 16px 30px rgba(255, 154, 44, .5); }
+    100% { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(255, 154, 44, 0), 0 10px 24px rgba(255, 154, 44, .4); }
+}
+
+@media (max-width: 991.98px) {
+    .vtf-floating-social {
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .vtf-floating-social__link {
+        width: 48px;
+        height: 48px;
+    }
+
+    .vtf-floating-social__link i {
+        font-size: 25px;
+    }
+
+    .vtf-floating-thinkpixel {
+        left: 14px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+
+}
+
+@media (max-width: 575.98px) {
+    .vtf-floating-social {
+        right: 14px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        gap: 10px;
+    }
+
+    .vtf-floating-social__link {
+        width: 46px;
+        height: 46px;
+    }
+
+    .vtf-floating-social__link i {
+        font-size: 24px;
+    }
+
+    .vtf-floating-thinkpixel {
+        left: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        padding: 7px 9px;
+        font-size: 10px;
+        gap: 6px;
+    }
+
+    .vtf-floating-thinkpixel i {
+        font-size: 11px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vtf-floating-social__link,
+    .vtf-floating-social__link::after {
+        animation: none !important;
+    }
+
+    .vtf-floating-social__link {
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .vtf-floating-thinkpixel {
+        animation: none;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .vtf-floating-thinkpixel.is-entry-promo {
+        animation: none !important;
+    }
+
+}
