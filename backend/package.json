@@ -11,6 +11,6 @@
     "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@supabase/supabase-js": "^2.120.0",
     "resend": "^6.41.0",
-    "sanitize-html": "^2.18.2"
+    "sanitize-html": "2.17.0"
   }
 }
