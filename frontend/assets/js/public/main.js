@@ -12,7 +12,6 @@
             if (!shouldShowIntro) {
                 if (preloader.parentNode) preloader.parentNode.removeChild(preloader);
             } else {
-                var preloaderLogo = preloader.querySelector('.preloader-logo');
                 var preloaderCompany = preloader.querySelector('.preloader-company');
                 var preloaderTagline = preloader.querySelector('.preloader-tagline');
                 var preloaderProgressFill = document.getElementById('preloaderProgressFill');
@@ -38,11 +37,6 @@
                         preloaderCompany.appendChild(span);
                     });
                     if (preloaderTagline) preloaderTagline.style.animationDelay = '0.55s';
-                }
-
-                if (preloaderLogo && preloaderLogo.getAttribute('src')) {
-                    var logoImage = new Image();
-                    logoImage.src = preloaderLogo.getAttribute('src');
                 }
 
                 var setIntroLoadingText = function (value) {

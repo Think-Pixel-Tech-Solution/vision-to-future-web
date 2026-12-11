@@ -39,6 +39,25 @@
         return Promise.resolve('');
     }
 
+    var cardPreviewObserver;
+    function loadCardPreviews(root) {
+        var videos = root.querySelectorAll('video[data-card-preview]');
+        if (cardPreviewObserver) cardPreviewObserver.disconnect();
+        if (!('IntersectionObserver' in window)) {
+            videos.forEach(function (video) { video.preload = 'metadata'; });
+            return;
+        }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.preload = 'metadata';
+                observer.unobserve(entry.target);
+            });
+        }, { rootMargin: '250px 0px' });
+        cardPreviewObserver = observer;
+        videos.forEach(function (video) { observer.observe(video); });
+    }
+
     function renderCard(post, mediaSrc, categoryName) {
         var isVideo = post.featuredMedia && post.featuredMedia.type === 'video';
         var imageCount = Array.isArray(post.additionalMedia) ? post.additionalMedia.length : 0;
@@ -46,7 +65,7 @@
         var mediaHTML = mediaSrc
             ? (
                 isVideo
-                    ? '<video class="blog-card-media" muted playsinline preload="metadata"><source src="' + escapeHTML(mediaSrc) + '"></video>'
+                    ? '<video class="blog-card-media" data-card-preview muted playsinline preload="none"><source src="' + escapeHTML(mediaSrc) + '"></video>'
                     : '<img class="blog-card-media" src="' + escapeHTML(mediaSrc) + '" alt="' + escapeHTML(post.title) + '">'
             )
             : '<div class="blog-card-media blog-card-media--empty"><i class="fa fa-newspaper-o" aria-hidden="true"></i></div>';
@@ -86,6 +105,7 @@
             grid.innerHTML = cards.map(function (markup) {
                 return '<div class="col-lg-4 col-md-6">' + markup + '</div>';
             }).join('');
+            loadCardPreviews(grid);
         });
     }
 
@@ -105,6 +125,7 @@
                 return matchSearch;
             });
             if (!filtered.length) {
+                if (cardPreviewObserver) cardPreviewObserver.disconnect();
                 grid.innerHTML = '<div class="blog-empty">No gallery updates match your search.</div>';
                 return;
             }
@@ -116,6 +137,7 @@
                 grid.innerHTML = cards.map(function (markup) {
                     return '<div class="col-lg-4 col-md-6">' + markup + '</div>';
                 }).join('');
+                loadCardPreviews(grid);
             });
         }
 

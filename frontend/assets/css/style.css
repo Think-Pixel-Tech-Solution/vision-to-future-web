@@ -2402,6 +2402,9 @@ img { max-width: 100%; height: auto; }
     background: url("../../assets/images/footer-bg.png") center/cover no-repeat;
     opacity: .12;
 }
+@supports (background-image: image-set(url("x.webp") type("image/webp"))) {
+    .footer-bg { background-image: image-set(url("../../assets/images/footer-bg.optimized.webp") type("image/webp") 1x, url("../../assets/images/footer-bg.png") type("image/png") 1x); }
+}
 .footer-main { position: relative; z-index: 2; padding: 70px 0 50px; }
 
 .footer-logo { margin-bottom: 20px; }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Vision To Future - Planners & Developers. Premium residential and commercial construction, renovation, architectural planning and project management services.">
     <title>Vision To Future | Planners &amp; Developers</title>
-    <link rel="icon" href="assets/images/favicon.ico">
+    <link rel="icon" href="assets/images/favicon.optimized.ico">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +35,7 @@
     <div class="site-preloader" id="sitePreloader" aria-hidden="true">
         <div class="preloader-inner">
             <span class="preloader-logo-wrap">
-                <img class="preloader-logo" src="assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future - Planners and Developers">
+                <picture><source srcset="assets/images/vision-engineering-banner-horizontal.optimized.webp" type="image/webp"><img class="preloader-logo" src="assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future - Planners and Developers" width="2164" height="727"></picture>
             </span>
             <p class="preloader-company">The Address To Your</p>
             <p class="preloader-tagline">new Life Style.</p>
@@ -50,7 +50,7 @@
             <div class="container">
                 <a class="navbar-brand" href="index.html">
                     <span class="logo-plate">
-                        <img src="assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future - Planners and Developers">
+                        <picture><source srcset="assets/images/vision-engineering-banner-horizontal.optimized.webp" type="image/webp"><img src="assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future - Planners and Developers" width="2164" height="727"></picture>
                     </span>
                 </a>
 
@@ -92,8 +92,8 @@
     <!-- ================= HERO ================= -->
     <main>
     <section class="hero" id="home">
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/images/hero/hero-1.jpg" aria-hidden="true">
-            <source src="assets/video/construction-vid.mp4" type="video/mp4">
+        <video class="hero-video" data-viewport-video autoplay muted loop playsinline preload="none" poster="assets/images/hero/hero-1.jpg" aria-hidden="true">
+            <source data-src="assets/video/construction-vid.optimized.mp4" type="video/mp4">
         </video>
         <div class="hero-overlay"></div>
         <div class="container hero-inner">
@@ -155,8 +155,8 @@
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="0">
                     <a href="planning.html" class="summary-card">
                         <div class="summary-card-media">
-                            <video autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback poster="assets/images/services/service-4.jpg" aria-hidden="true">
-                                <source src="assets/video/Main%20Planning.mp4" type="video/mp4">
+                            <video data-viewport-video autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback poster="assets/images/services/service-4.jpg" aria-hidden="true">
+                                <source data-src="assets/video/Main%20Planning.optimized.mp4" type="video/mp4">
                             </video>
                         </div>
                         <div class="summary-card-body">
@@ -170,7 +170,7 @@
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
                     <a href="approval-works.html" class="summary-card">
                         <div class="summary-card-media">
-                            <img src="assets/images/services/service-1.jpg" alt="Approval works support">
+                            <img src="assets/images/services/service-1.jpg" alt="Approval works support" width="371" height="254" loading="lazy">
                         </div>
                         <div class="summary-card-body">
                             <span class="summary-card-icon"><i class="fa fa-file-text-o" aria-hidden="true"></i></span>
@@ -183,7 +183,7 @@
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
                     <a href="construction-works.html" class="summary-card">
                         <div class="summary-card-media">
-                            <img src="assets/images/services/service-2.jpg" alt="Construction works services">
+                            <img src="assets/images/services/service-2.jpg" alt="Construction works services" width="371" height="254" loading="lazy">
                         </div>
                         <div class="summary-card-body">
                             <span class="summary-card-icon"><i class="fa fa-cogs" aria-hidden="true"></i></span>
@@ -418,7 +418,7 @@
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
                     <span class="logo-plate footer-logo">
-                        <img src="assets/images/footer-logo.png" alt="Vision To Future - Planners and Developers">
+                        <picture><source srcset="assets/images/footer-logo.optimized.webp" type="image/webp"><img src="assets/images/footer-logo.png" alt="Vision To Future - Planners and Developers" width="1728" height="624" loading="lazy"></picture>
                     </span>
                     <p class="footer-about">
                         Vision To Future is a trusted planning and development company creating
@@ -482,6 +482,7 @@
     </div>
 
     <!-- Vendor JS -->
+    <script src="assets/js/public/video-visibility.js?v=1"></script>
     <script src="assets/js/common/bootstrap.bundle.min.js"></script>
     <!-- Theme JS -->
     <script src="assets/js/blog/blog-data.js?v=2"></script>
