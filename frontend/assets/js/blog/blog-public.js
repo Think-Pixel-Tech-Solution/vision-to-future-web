@@ -353,16 +353,21 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        BlogData.load(false).then(function () {
-            renderLatestSection();
-            renderListingPage();
-            renderDetailPage();
-        }).catch(function (error) {
-            console.error('[blogs] Unable to load blogs:', error.message);
-            ['latestBlogsGrid','blogsListingGrid','blogDetailContent'].forEach(function (id) {
-                var root = document.getElementById(id);
-                if (root) root.textContent = 'Blogs are temporarily unavailable.';
+        function loadBlogs() {
+            BlogData.load(false).then(function () {
+                renderLatestSection();
+                renderListingPage();
+                renderDetailPage();
+            }).catch(function (error) {
+                console.error('[blogs] Unable to load blogs:', error.message);
+                ['latestBlogsGrid','blogsListingGrid','blogDetailContent'].forEach(function (id) {
+                    var root = document.getElementById(id);
+                    if (root) root.textContent = 'Blogs are temporarily unavailable.';
+                });
             });
-        });
+        }
+        var latest = document.getElementById('latestBlogsGrid');
+        if (latest && window.VTFWhenNear) window.VTFWhenNear(latest.closest('section') || latest, loadBlogs);
+        else loadBlogs();
     });
 })(window, document);

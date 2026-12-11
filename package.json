@@ -4,12 +4,17 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:public-assets": "cleancss -O1 -o frontend/assets/css/style.min.css frontend/assets/css/style.css && terser frontend/assets/js/public/main.js --compress --mangle --output frontend/assets/js/public/main.min.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "devDependencies": {
+    "clean-css-cli": "5.6.3",
+    "terser": "5.44.1"
+  },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1186.0",
     "@aws-sdk/s3-request-presigner": "^3.1184.0",

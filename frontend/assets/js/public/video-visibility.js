@@ -6,9 +6,11 @@
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     var visible = new Set();
     var loaded = new WeakSet();
+    var pageLoaded = document.readyState === 'complete';
 
     function load(video) {
-        if (loaded.has(video) || reduced.matches) return;
+        if (loaded.has(video) || reduced.matches ||
+            (video.hasAttribute('data-load-after-page-load') && !pageLoaded)) return;
         var source = video.querySelector('source[data-src]');
         if (!source) return;
         source.src = source.getAttribute('data-src');
@@ -57,6 +59,12 @@
 
     function update() {
         videos.forEach(function (video) { sync(video); });
+    }
+    if (!pageLoaded) {
+        window.addEventListener('load', function () {
+            pageLoaded = true;
+            update();
+        }, { once: true });
     }
     document.addEventListener('visibilitychange', update);
     if (reduced.addEventListener) reduced.addEventListener('change', update);

@@ -8,22 +8,25 @@ const vm = require('node:vm');
 
 const code = fs.readFileSync(path.join(__dirname, '../../frontend/assets/js/public/video-visibility.js'), 'utf8');
 
-function setup(reduce) {
+function setup(reduce, pageLoaded = true) {
     const observers = [], listeners = {}, preference = { matches: reduce };
+    const windowListeners = {};
     preference.addEventListener = (name, callback) => { preference.change = callback; };
-    function video(url) {
+    function video(url, defer) {
         const source = { getAttribute: () => url };
         return {
             autoplay: true, loads: 0, plays: 0, pauses: 0, source,
+            hasAttribute: name => name === 'data-load-after-page-load' && defer,
             querySelector: () => source,
             load() { this.loads++; },
             play() { this.plays++; return Promise.resolve(); },
             pause() { this.pauses++; }
         };
     }
-    const first = video('/hero.mp4'), second = video('/planning.mp4');
+    const first = video('/hero.mp4', true), second = video('/planning.mp4', false);
     const document = {
         hidden: false,
+        readyState: pageLoaded ? 'complete' : 'loading',
         querySelectorAll: () => [first, second],
         addEventListener: (name, callback) => { listeners[name] = callback; }
     };
@@ -34,11 +37,29 @@ function setup(reduce) {
         this.unobserve = () => {};
         observers.push(this);
     }
-    const window = { matchMedia: () => preference, IntersectionObserver };
+    const window = { matchMedia: () => preference, IntersectionObserver,
+        addEventListener: (name, callback) => { windowListeners[name] = callback; } };
     vm.runInNewContext(code, { window, document, IntersectionObserver, Set, WeakSet, console });
     const trigger = (observer, target, isIntersecting) => observer.callback([{ target, isIntersecting }]);
-    return { first, second, observers, preference, document, listeners, trigger };
+    return { first, second, observers, preference, document, listeners, windowListeners, trigger };
 }
+
+test('hero waits for page load before downloading and only starts once when visible', () => {
+    const s = setup(false, false);
+    s.trigger(s.observers[0], s.first, true);
+    s.trigger(s.observers[1], s.first, true);
+    assert.equal(s.first.loads, 0);
+    assert.equal(s.first.plays, 0);
+    s.trigger(s.observers[0], s.second, true);
+    assert.equal(s.second.loads, 1);
+    s.windowListeners.load();
+    assert.equal(s.first.loads, 1);
+    assert.equal(s.first.plays, 1);
+    s.trigger(s.observers[1], s.first, false);
+    s.trigger(s.observers[1], s.first, true);
+    assert.equal(s.first.loads, 1);
+    assert.equal(s.first.plays, 2);
+});
 
 test('videos load near the viewport and play only when visible', () => {
     const s = setup(false);

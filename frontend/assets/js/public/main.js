@@ -1280,6 +1280,7 @@
         if (projectsGrid || projectsSummaryGrid) {
             var projectRequest = 0;
             var projectsInitialLoad = true;
+            var projectsStarted = false;
             function loadPublicProjects() {
                 var current = ++projectRequest;
                 window.VTFProjectsAPI.list().then(function (projects) {
@@ -1307,9 +1308,15 @@
             }
             if (projectsEmpty) { projectsEmpty.hidden = false; projectsEmpty.textContent = 'Loading projects...'; }
             if (projectsSummaryGrid) projectsSummaryGrid.textContent = 'Loading projects...';
-            loadPublicProjects();
+            function startPublicProjects() {
+                projectsStarted = true;
+                loadPublicProjects();
+            }
+            if (projectsSummaryGrid && window.VTFWhenNear) {
+                window.VTFWhenNear(projectsSummaryGrid.closest('section') || projectsSummaryGrid, startPublicProjects);
+            } else startPublicProjects();
             document.addEventListener('visibilitychange', function () {
-                if (!document.hidden) loadPublicProjects();
+                if (!document.hidden && projectsStarted) loadPublicProjects();
             });
         }
 
@@ -1508,6 +1515,7 @@
             pricingCardsWrap.innerHTML = '<div class="col-12"><div class="projects-empty" role="status">Loading pricing packages...</div></div>';
             initPricingRevealAnimation();
             var pricingRequestId = 0;
+            var pricingStarted = false;
             function loadPublicPricing() {
                 var requestId = ++pricingRequestId;
                 window.VTFPricingAPI.list(true).then(function (packages) {
@@ -1520,9 +1528,15 @@
                     pricingCardsWrap.innerHTML = '<div class="col-12"><div class="projects-empty" role="alert">Pricing packages are temporarily unavailable. Please try again later.</div></div>';
                 });
             }
-            loadPublicPricing();
+            function startPublicPricing() {
+                pricingStarted = true;
+                loadPublicPricing();
+            }
+            if (window.VTFWhenNear) {
+                window.VTFWhenNear(pricingCardsWrap.closest('section') || pricingCardsWrap, startPublicPricing);
+            } else startPublicPricing();
             document.addEventListener('visibilitychange', function () {
-                if (!document.hidden) loadPublicPricing();
+                if (!document.hidden && pricingStarted) loadPublicPricing();
             });
         }
     });

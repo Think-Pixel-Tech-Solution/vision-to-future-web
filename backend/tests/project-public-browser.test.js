@@ -55,6 +55,13 @@ test('public projects and admin draft save work in a browser', { timeout: 90000 
                 content = Buffer.from(content.toString().replace('<head>', '<head><script>window.VTF_API_BASE_URL=location.origin</script>')
                     .replace(/<script[^>]+src="https?:[^"]+"[^>]*><\/script>/g, '')
                     .replace(/<link[^>]+href="https?:[^"]+"[^>]*>/g, ''));
+                if (relative === '/index.html') {
+                    content = Buffer.from(content.toString().replace('</body>', `<script>
+                    window.addEventListener('load', function() {
+                        document.getElementById('projectsSummaryGrid').scrollIntoView();
+                    });
+                    </script></body>`));
+                }
                 if (url.searchParams.has('admin-test')) {
                     content = Buffer.from(content.toString().replace('</body>', `<script>
                     var state=0; var timer=setInterval(function(){

@@ -25,6 +25,8 @@ The About page temporarily stores the public team list in session storage for up
 
 Public homepage requests for blogs, categories, statistics, projects and pricing opt into a private browser cache for up to 15 seconds. Admin reads, errors and writes remain `no-store`; public changes may therefore take up to 15 seconds to appear in an already visited browser. This does not cache responses in a shared CDN or speed up a first visit.
 
+The homepage loads its project, blog and pricing data as those sections approach the viewport. The embedded maps on the homepage and contact page load near the viewport, with a no-JavaScript fallback. The hero video waits for the page load event before starting viewport-controlled playback; its poster remains available immediately.
+
 ## Project layout
 
 ```text
@@ -89,6 +91,8 @@ These scripts extend an existing database; they do not create every base table. 
 For blog uploads and image cropping, configure the bucket's R2 CORS policy to allow the exact local origin `http://localhost:5500` with `GET` and `PUT`, as well as `Content-Type` and exposed `ETag` headers. The bucket must also be reachable through the configured public R2 URL. Team and project image uploads are limited to 4 MiB; blog media supports larger direct uploads. See [backend/README.md](backend/README.md) for the full CORS example, migration details, cleanup behavior and feature-specific requirements.
 
 ### Start the app
+
+The HTML pages reference committed minified copies of the shared stylesheet and public script. After editing `frontend/assets/css/style.css` or `frontend/assets/js/public/main.js`, run `npm run build:public-assets` and commit the regenerated `style.min.css` and `main.min.js` alongside their sources. Update the asset version in page references when deploying changed minified files.
 
 Open two terminals at the repository root. Start the API:
 
