@@ -16,7 +16,8 @@ test('public pages use a single CSS transition and only the homepage has a logo 
         'approval-works.html', 'construction-works.html', 'projects.html', 'blogs.html',
         'blog-details.html', 'contact.html']) {
         const html = read(page);
-        assert.match(html, /page-transition\.css\?v=2/, page);
+        assert.match(html, /page-transition\.css\?v=3/, page);
+        assert.match(html, /motion\.js\?v=1/, page);
         assert.doesNotMatch(html, /sitePreloader|intro-armed/, page);
         if (page === 'index.html') assert.match(html, /id="logoLoader"/);
         else assert.doesNotMatch(html, /id="logoLoader"/, page);
@@ -24,7 +25,7 @@ test('public pages use a single CSS transition and only the homepage has a logo 
     }
     const css = read('assets/css/page-transition.css');
     assert.match(css, /@view-transition\s*\{\s*navigation:\s*auto/);
-    assert.match(css, /page-exit-subtle 180ms ease-out/);
+    assert.match(css, /page-leave 180ms ease-out/);
     assert.match(css, /page-enter-reveal 300ms ease-out/);
     assert.match(css, /translateY\(8px\)/);
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
@@ -36,10 +37,18 @@ test('public navigation remains visible across pages, history and refresh', { ti
     const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
     try { await fsp.access(edge); } catch { t.skip('Microsoft Edge is not available'); return; }
     const apiRequests = [];
+    let delayedAbout = false, aboutResponded = false, delayApis = false, slowStatsResponded = false;
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url, 'http://localhost');
         if (url.pathname.startsWith('/api/')) {
             apiRequests.push(url.pathname + url.search);
+            if (delayApis) {
+                setTimeout(() => {
+                    if (url.pathname === '/api/homepage-stats') slowStatsResponded = true;
+                    res.writeHead(200, { 'content-type': 'application/json' }).end('[]');
+                }, 3000);
+                return;
+            }
             res.writeHead(200, { 'content-type': 'application/json' }).end('[]');
             return;
         }
@@ -53,6 +62,10 @@ test('public navigation remains visible across pages, history and refresh', { ti
                     .replace(/<script[^>]+src="https?:[^"]+"[^>]*><\/script>/g, '')
                     .replace(/<link[^>]+href="https?:[^"]+"[^>]*>/g, ''));
                 res.setHeader('content-type', 'text/html');
+                if (url.pathname === '/about.html' && delayedAbout) {
+                    setTimeout(() => { aboutResponded = true; res.end(content); }, 3000);
+                    return;
+                }
                 if (url.pathname === '/index.html' && url.searchParams.has('slowintro')) {
                     const html = content.toString();
                     const split = html.indexOf('    <!-- ================= HERO');
@@ -130,6 +143,29 @@ test('public navigation remains visible across pages, history and refresh', { ti
         assert.equal(await evaluate("getComputedStyle(document.querySelector('#logoLoader')).visibility"), 'visible');
         assert.equal(await evaluate("getComputedStyle(document.querySelector('.logo-loader-image')).animationName"), 'logo-loader-reveal');
         await ready('index.html');
+        const excluded = await evaluate(`(() => {
+            const result = [];
+            for (const spec of [
+                { href: '#home' }, { href: 'https://example.com/' }, { href: 'mailto:test@example.com' },
+                { href: 'tel:123456' }, { href: 'projects.html', target: '_blank' },
+                { href: 'projects.html', download: true }, { href: 'admin/index.html' },
+                { href: 'assets/images/favicon.optimized.ico' }, { href: 'projects.html', ctrlKey: true }
+            ]) {
+                const link = document.createElement('a');
+                link.href = spec.href;
+                if (spec.target) link.target = spec.target;
+                if (spec.download) link.download = '';
+                document.body.append(link);
+                const event = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: !!spec.ctrlKey });
+                window.addEventListener('click', e => e.preventDefault(), { once: true });
+                link.dispatchEvent(event);
+                result.push(document.body.classList.contains('page-leaving'));
+                document.body.classList.remove('page-leaving');
+                link.remove();
+            }
+            return result;
+        })()`);
+        assert.deepEqual(excluded, Array(9).fill(false), 'special links do not trigger the exit');
         for (const endpoint of ['blogs', 'blog-categories', 'homepage-stats', 'projects', 'pricing-packages']) {
             assert.equal(apiRequests.filter(request => request === '/api/' + endpoint + '?public=1').length, 1, endpoint);
         }
@@ -155,8 +191,34 @@ test('public navigation remains visible across pages, history and refresh', { ti
         })`;
         if (await evaluate("'startViewTransition' in document")) {
             assert.deepEqual(await evaluate(transitionStyles),
-                ['page-enter-reveal', '0.3s', 'page-exit-subtle', '0.18s', 'normal', 'normal']);
+                ['page-enter-reveal', '0.3s', 'none', '0s', 'normal', 'normal']);
         }
+        delayedAbout = true;
+        const exit = await evaluate(`(() => {
+            const link = document.querySelector('#mainMenu a[href="about.html"]');
+            link.click();
+            return { leaving: document.body.classList.contains('page-leaving'),
+                animation: getComputedStyle(document.querySelector('main')).animationName };
+        })()`);
+        assert.deepEqual(exit, { leaving: true, animation: 'page-leave' }, 'exit starts synchronously on click');
+        assert.equal(aboutResponded, false, 'exit starts before the delayed destination responds');
+        await ready('about.html');
+        delayedAbout = false;
+        await evaluate("document.querySelector('#mainMenu a[href=\"projects.html\"]').click()");
+        await ready('projects.html');
+        delayApis = true;
+        await evaluate("document.querySelector('#mainMenu a[href=\"index.html\"]').click()");
+        await ready('index.html');
+        const apiPendingExit = await evaluate(`(() => {
+            document.querySelector('#mainMenu a[href="about.html"]').click();
+            return document.body.classList.contains('page-leaving');
+        })()`);
+        assert.equal(apiPendingExit, true, 'exit begins while homepage API requests are pending');
+        assert.equal(slowStatsResponded, false, 'statistics response has not completed');
+        delayApis = false;
+        await ready('about.html');
+        await evaluate("document.querySelector('#mainMenu a[href=\"index.html\"]').click()");
+        await ready('index.html');
         for (const page of ['services.html', 'projects.html', 'blogs.html', 'contact.html']) {
             if (page === 'services.html') {
                 await evaluate("document.querySelector('a.summary-section-link[href=\"services.html\"]').focus()");

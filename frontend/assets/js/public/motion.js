@@ -8,6 +8,31 @@
     var observer;
     var nativeNavigation = 'CSSViewTransitionRule' in window &&
         (window.location.protocol === 'https:' || window.location.protocol === 'http:');
+    var leavingTimer;
+
+    function clearLeaving() {
+        window.clearTimeout(leavingTimer);
+        document.body.classList.remove('page-leaving');
+    }
+
+    document.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+            event.shiftKey || event.altKey || preference.matches) return;
+        var link = event.target.closest('a[href]');
+        if (!link || link.hasAttribute('download') ||
+            (link.target && link.target.toLowerCase() !== '_self')) return;
+        var url;
+        try { url = new URL(link.href, window.location.href); }
+        catch (error) { console.warn('[motion] Invalid navigation URL:', error); return; }
+        if (url.origin !== window.location.origin || !/^https?:$/.test(url.protocol) ||
+            /(?:^|\/)admin(?:\/|$)/i.test(url.pathname) ||
+            (/\.[^/]+$/.test(url.pathname) && !/\.html?$/i.test(url.pathname)) ||
+            (url.pathname === window.location.pathname && url.search === window.location.search)) return;
+        document.body.classList.add('page-leaving');
+        window.clearTimeout(leavingTimer);
+        leavingTimer = window.setTimeout(clearLeaving, 2000);
+        window.setTimeout(function () { if (event.defaultPrevented) clearLeaving(); }, 0);
+    });
 
     function remember(animation) {
         animations.push(animation);
@@ -36,10 +61,9 @@
             direction === 'fade-right' ? 'translateX(-16px)' :
             heading ? 'translateY(12px) scale(.97)' : 'translateY(16px)';
         var siblings = element.parentElement ? Array.prototype.indexOf.call(element.parentElement.children, element) : 0;
-        var duration = hero ? 800 : heading || image ? 700 : 600;
-        var delay = hero ? (element.matches('.hero-text') ? 100 :
-            element.matches('.hero-btns .btn') ? 150 + siblings * 75 : 0) :
-            element.matches('[data-aos], .service-detail-card, .team-card') ? Math.min(siblings % 4 * 60, 180) : 0;
+        var duration = 300;
+        var delay = !hero && element.matches('[data-aos], .service-detail-card, .team-card')
+            ? Math.min(siblings % 4 * 40, 120) : 0;
         var frames = image ? [
             { opacity: 0 },
             { opacity: 1 }
@@ -67,7 +91,7 @@
             remember(firstSection.animate([
                 { opacity: 0, transform: 'translateY(25px) scale(.995)' },
                 { opacity: 1, transform: 'none' }
-            ], { duration: 450, easing: easing }));
+            ], { duration: 300, easing: easing }));
         }
 
         if ('IntersectionObserver' in window) {
@@ -89,15 +113,17 @@
                 if (rect.top >= window.innerHeight && !element.contains(document.activeElement)) {
                     element.classList.add('motion-pending');
                     pending.push(element);
+                    observer.observe(element);
                 }
-                observer.observe(element);
             });
         }
     }
 
     window.addEventListener('pageshow', function (event) {
+        clearLeaving();
         if (event.persisted) resetMotion();
     });
+    window.addEventListener('pagehide', clearLeaving);
     if (preference.addEventListener) preference.addEventListener('change', function (event) {
         if (event.matches) resetMotion();
         else init();

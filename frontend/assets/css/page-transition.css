@@ -1,18 +1,25 @@
 @view-transition { navigation: auto; }
 
-@keyframes page-exit-subtle {
-    from { opacity: 1; }
-    to { opacity: .96; }
-}
-
 @keyframes page-enter-reveal {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    body.page-leaving > main {
+        animation: page-leave 180ms ease-out both;
+    }
+    body.page-leaving > .site-header {
+        animation: page-leave-header 180ms ease-out both;
+    }
+    @keyframes page-leave {
+        to { opacity: .94; transform: translateY(-4px); }
+    }
+    @keyframes page-leave-header {
+        to { opacity: .94; }
+    }
     ::view-transition-old(root) {
-        animation: page-exit-subtle 180ms ease-out both;
+        animation: none;
         mix-blend-mode: normal;
     }
     ::view-transition-new(root) {
