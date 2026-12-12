@@ -17,11 +17,12 @@ test('public pages use a single CSS transition and only the homepage has a logo 
         'blog-details.html', 'contact.html', 'pricing.html']) {
         const html = read(page);
         assert.match(html, /page-transition\.css\?v=3/, page);
-        assert.match(html, /motion\.js\?v=1/, page);
+        assert.match(html, page === 'about.html' ? /motion\.js\?v=2/ : /motion\.js\?v=1/, page);
         assert.doesNotMatch(html, /sitePreloader|intro-armed/, page);
         if (page === 'index.html') assert.match(html, /id="logoLoader"/);
         else assert.doesNotMatch(html, /id="logoLoader"/, page);
-        assert.match(html, /style\.min\.css\?v=2/, page);
+        assert.match(html, /style\.min\.css\?v=4/, page);
+        assert.match(html, /class="header-logo-tagline">Planners &amp; Developers<\/span>/, page);
         assert.match(html, /href="pricing\.html"[^>]*>Pricing<\/a>/, page);
     }
     const css = read('assets/css/page-transition.css');
@@ -152,6 +153,19 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await send('Network.setBlockedURLs', { urls: ['https://*'] });
         await send('Page.addScriptToEvaluateOnNewDocument', { source: `
             if (location.origin === ${JSON.stringify(base)}) sessionStorage.setItem('vtf_project_enquiry_seen_v1', '1');
+            window.directorReveals = [];
+            const originalAnimate = Element.prototype.animate;
+            Element.prototype.animate = function (frames, options) {
+                if (this.id === 'aboutLeadImage') {
+                    const loader = document.getElementById('aboutLoader');
+                    const rect = this.getBoundingClientRect();
+                    window.directorReveals.push({ duration: options.duration,
+                        ready: this.complete && this.naturalWidth > 0,
+                        loaderHidden: !loader || loader.classList.contains('is-hidden'),
+                        visible: rect.bottom > 0 && rect.top < innerHeight });
+                }
+                return originalAnimate.call(this, frames, options);
+            };
         ` });
         const ready = async page => {
             await waitFor(`location.pathname.endsWith('/${page}') && document.readyState==='complete'`);
@@ -163,8 +177,51 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await send('Page.navigate', { url: base + '/index.html?slowintro=1' });
         await waitFor("Boolean(document.querySelector('#logoLoader:not([hidden])'))");
         assert.equal(await evaluate("getComputedStyle(document.querySelector('#logoLoader')).visibility"), 'visible');
-        assert.equal(await evaluate("getComputedStyle(document.querySelector('.logo-loader-image')).animationName"), 'logo-loader-reveal');
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('.logo-loader-image-wrap')).animationName"), 'logo-loader-reveal');
+        assert.equal(await evaluate("document.querySelector('.logo-loader-image').src.endsWith('/assets/images/header-banner.720.webp?v=2')"), true);
+        assert.equal(await evaluate("document.querySelector('.logo-loader-brand-tagline').textContent"), 'Planners & Developers');
+        await waitFor("document.querySelector('.logo-loader-image').naturalWidth > 0");
+        for (const width of [390, 768, 1440]) {
+            await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 1000 });
+            const aligned = await evaluate(`(() => {
+                const text = document.querySelector('.logo-loader-brand-tagline').getBoundingClientRect();
+                const logo = document.querySelector('.logo-loader-image').getBoundingClientRect();
+                return text.left >= logo.left && text.right <= logo.right && text.top >= logo.top && text.bottom <= logo.bottom;
+            })()`);
+            assert.equal(aligned, true, 'loader tagline fits at ' + width);
+        }
         await ready('index.html');
+        for (const width of [390, 768, 1440]) {
+            await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 1000 });
+            const tagline = await evaluate(`(() => {
+                const text = document.querySelector('.header-logo-tagline');
+                const bounds = text.getBoundingClientRect();
+                const logo = text.parentElement.getBoundingClientRect();
+                return { color: getComputedStyle(text).color, inside: bounds.left >= logo.left &&
+                    bounds.right <= logo.right && bounds.top >= logo.top && bounds.bottom <= logo.bottom,
+                    centered: Math.abs((bounds.left + bounds.right) / 2 - (logo.left + logo.width * .674)) < 1,
+                    textWidth: bounds.width, logoWidth: logo.width };
+            })()`);
+            assert.equal(tagline.color, 'rgb(0, 0, 0)');
+            assert.ok(tagline.inside && tagline.centered, 'header tagline fits and aligns at ' + width + ': ' + JSON.stringify(tagline));
+            const header = await evaluate(`(() => {
+                const header = document.querySelector('.site-header').getBoundingClientRect();
+                const image = document.querySelector('.site-header .logo-plate img').getBoundingClientRect();
+                return { height: header.height, imageHeight: image.height };
+            })()`);
+            assert.ok(header.height <= header.imageHeight + 16, 'compact header at ' + width + ': ' + JSON.stringify(header));
+            const cards = await evaluate(`(() => {
+                const row = document.querySelector('#team-summary .row');
+                const links = [...row.querySelectorAll('a.summary-mini-card')];
+                const rowBounds = row.getBoundingClientRect();
+                const bounds = links.map(link => link.parentElement.getBoundingClientRect());
+                return { hrefs: links.map(link => link.getAttribute('href')),
+                    centered: Math.abs((Math.min(...bounds.map(b => b.left)) + Math.max(...bounds.map(b => b.right))) / 2 -
+                        (rowBounds.left + rowBounds.right) / 2) < 1 };
+            })()`);
+            assert.deepEqual(cards, { hrefs: ['about.html#about', 'about.html#team'], centered: true }, 'team cards at ' + width);
+        }
+        await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
         const excluded = await evaluate(`(() => {
             const result = [];
             for (const spec of [
@@ -225,17 +282,58 @@ test('public navigation remains visible across pages, history and refresh', { ti
         assert.deepEqual(exit, { leaving: true, animation: 'page-leave' }, 'exit starts synchronously on click');
         assert.equal(aboutResponded, false, 'exit starts before the delayed destination responds');
         await ready('about.html');
+        const checkDirectorReveal = async width => {
+            await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
+            await evaluate("document.querySelector('#aboutLeadImage').scrollIntoView({block: 'center'})");
+            await waitFor('window.directorReveals.length > 0');
+            const state = await evaluate(`(() => ({
+                reveals: window.directorReveals,
+                width: document.documentElement.scrollWidth
+            }))()`);
+            assert.deepEqual(state.reveals, [{ duration: 800, ready: true, loaderHidden: true, visible: true }],
+                'director animates once after readiness at ' + width);
+            await sleep(900);
+            assert.equal(await evaluate("getComputedStyle(document.querySelector('#aboutLeadImage')).opacity"), '1');
+            const after = await evaluate(`(() => {
+                window.scrollTo({ left: 100, top: window.scrollY, behavior: 'instant' });
+                return { width: document.documentElement.scrollWidth, scrollX: window.scrollX };
+            })()`);
+            assert.ok(state.width <= after.width, 'reveal does not increase horizontal overflow: ' + JSON.stringify(state));
+            assert.equal(after.scrollX, 0, 'page does not scroll horizontally at ' + width + ': ' + JSON.stringify(after));
+        };
+        await checkDirectorReveal(1280);
         delayedAbout = false;
+        await evaluate("document.querySelector('#mainMenu a[href=\"index.html\"]').click()");
+        await ready('index.html');
+        await evaluate("document.querySelector('#team-summary a[href=\"about.html#about\"]').click()");
+        await ready('about.html');
+        assert.equal(await evaluate("location.hash"), '#about');
+        await evaluate("document.querySelector('#mainMenu a[href=\"index.html\"]').click()");
+        await ready('index.html');
+        await evaluate("document.querySelector('#team-summary a[href=\"about.html#team\"]').click()");
+        await ready('about.html');
+        await waitFor("location.hash === '#team' && document.querySelector('#team').getBoundingClientRect().top < innerHeight");
         await send('Network.setCacheDisabled', { cacheDisabled: true });
         await evaluate("sessionStorage.removeItem('vtf_public_team_v1')");
         teamDelay = 1200;
         const teamBefore = teamCalls;
+        await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
         await send('Page.reload');
         await waitFor("document.querySelector('#aboutLoader:not([hidden])') !== null");
         assert.equal(await evaluate("getComputedStyle(document.querySelector('#aboutLoader')).visibility"), 'visible');
         await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
         assert.equal(teamCalls - teamBefore, 1, 'About loader reuses the team request');
         assert.equal(await evaluate("document.querySelector('#aboutLeadImage').complete && document.querySelector('#aboutLeadImage').naturalWidth > 0"), true);
+        await checkDirectorReveal(390);
+        await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        await send('Page.reload');
+        await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
+        await evaluate("document.querySelector('#aboutLeadImage').scrollIntoView({block: 'center'})");
+        await sleep(350);
+        assert.equal(await evaluate("window.directorReveals.length"), 0, 'reduced motion skips director animation');
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('#aboutLeadImage')).opacity"), '1');
+        await send('Emulation.setEmulatedMedia', { features: [] });
+        await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
         teamDelay = 3000;
         const responsesBefore = teamResponses;
         await send('Page.reload');

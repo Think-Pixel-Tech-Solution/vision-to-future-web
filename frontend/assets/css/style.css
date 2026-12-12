@@ -532,7 +532,8 @@ body:not(.admin-page) .btn-primary-custom:focus-visible,
     box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
     background: #fff;
 }
-.main-nav { padding: 12px 0; }
+.main-nav { padding: 6px 0; }
+.site-header .navbar-brand { display: flex; align-items: center; padding-top: 0; padding-bottom: 0; }
 
 .logo-plate {
     display: inline-flex;
@@ -541,7 +542,18 @@ body:not(.admin-page) .btn-primary-custom:focus-visible,
     background: transparent;
 }
 .logo-plate img { height: 65px; width: auto; display: block; }
+.site-header .logo-plate { position: relative; }
 .site-header .logo-plate img { height: clamp(72px, 6vw, 100px); }
+.header-logo-tagline {
+    position: absolute;
+    left: 67.4%;
+    top: 69%;
+    transform: translateX(-50%);
+    color: #000;
+    font: 700 clamp(11px, calc(.75vw + 4px), 15px)/1 Arial, sans-serif;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
 .logo-name { display: flex; flex-direction: column; color: #fff; line-height: 1.1; }
 .logo-name strong { font-family: var(--heading); font-size: clamp(16px, 1.2vw, 19px); text-transform: uppercase; }
 .logo-name small { font-size: clamp(9px, .45vw + 7px, 11px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }

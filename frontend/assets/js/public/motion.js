@@ -105,7 +105,7 @@
 
             var targets = document.querySelectorAll(
                 '[data-aos], .service-detail-card, .team-card, .section-head:not([data-aos]), ' +
-                'main h1, main h2, main h3, main p, main img:not(.about-pattern), ' +
+                'main h1, main h2, main h3, main p, main img:not(.about-pattern):not(#aboutLeadImage), ' +
                 '.hero-btns .btn, .footer-main .row > div, .footer-main h3, .footer-main p'
             );
             targets.forEach(function (element) {

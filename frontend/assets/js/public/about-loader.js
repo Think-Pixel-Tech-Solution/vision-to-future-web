@@ -28,7 +28,67 @@
         pendingImage = null;
     }
 
-    function hide() {
+    function prepareDirectorReveal() {
+        var image = document.getElementById('aboutLeadImage');
+        var details = document.getElementById('aboutDirectorDetails');
+        if (!domReady || !teamReady || !image || !details || details.hidden ||
+            !image.animate || !('IntersectionObserver' in window) ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        var observer;
+        var waiting = false;
+        var visible = false;
+        var finished = false;
+        var timeout;
+
+        function cleanup() {
+            if (finished) return;
+            finished = true;
+            window.clearTimeout(timeout);
+            if (observer) observer.disconnect();
+            image.removeEventListener('load', attempt);
+            image.removeEventListener('error', cleanup);
+            window.removeEventListener('pagehide', cleanup);
+            image.classList.remove('md-reveal-pending');
+        }
+        function attempt() {
+            if (finished || waiting || !visible || !image.complete || !image.naturalWidth) return;
+            waiting = true;
+            var source = image.currentSrc || image.src;
+            var decoded = typeof image.decode === 'function' ? image.decode() : Promise.resolve();
+            decoded.then(function () {
+                waiting = false;
+                if (finished) return;
+                if ((image.currentSrc || image.src) !== source) { attempt(); return; }
+                if (!visible) return;
+                cleanup();
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                image.animate([
+                    { opacity: 0, transform: 'translateX(-60px)' },
+                    { opacity: 1, transform: 'translateX(0)' }
+                ], { duration: 800, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+            }, function (error) {
+                console.warn('[about-loader] Unable to decode director image for reveal:', error);
+                cleanup();
+            });
+        }
+        image.classList.add('md-reveal-pending');
+        image.addEventListener('load', attempt);
+        image.addEventListener('error', cleanup);
+        window.addEventListener('pagehide', cleanup, { once: true });
+        observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                visible = entry.isIntersecting;
+                if (visible) {
+                    if (!timeout) timeout = window.setTimeout(cleanup, 5000);
+                    attempt();
+                }
+            });
+        }, { threshold: 0.01 });
+        observer.observe(image.parentElement);
+    }
+
+    function hide(event) {
         if (closed) return;
         closed = true;
         window.clearTimeout(timer);
@@ -36,6 +96,7 @@
         window.removeEventListener('pagehide', hide);
         if (imageObserver) imageObserver.disconnect();
         clearImageListeners();
+        if (!event || event.type !== 'pagehide') prepareDirectorReveal();
         loader.classList.add('is-hidden');
         loader.setAttribute('aria-hidden', 'true');
         window.setTimeout(function () { loader.remove(); }, 250);

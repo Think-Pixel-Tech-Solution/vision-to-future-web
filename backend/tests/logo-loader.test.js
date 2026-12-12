@@ -55,13 +55,14 @@ function setup() {
         location: { origin: 'https://example.test' }, sessionStorage: { getItem: () => null, setItem() {} },
         URL, Promise, console: { error() {}, warn() {} } });
     vm.runInContext(source, context);
-    return { window, loader, classes, pending, calls, advance };
+    return { window, loader, image, classes, pending, calls, advance };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 test('initial requests run together and the logo stays visible for two seconds', async () => {
     const run = setup();
     await flush();
+    assert.equal(run.image.src, 'assets/images/header-banner.720.webp?v=2');
     assert.deepEqual(run.calls, ['blogs', 'stats', 'projects', 'pricing']);
     const reused = run.window.VTFHomepageInitialData.take('projects', () => { throw new Error('duplicate'); });
     run.pending.projects.resolve(['project']);
