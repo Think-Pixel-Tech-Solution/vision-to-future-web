@@ -16,16 +16,6 @@
 .logo-loader-inner { width: min(680px, 100%); text-align: center; padding: 16px 10px 12px; }
 .logo-loader-image-wrap { position: relative; display: inline-block; width: min(560px, 100%); container-type: inline-size; }
 .logo-loader-image { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(25, 67, 110, .2)); }
-.logo-loader-brand-tagline {
-    position: absolute;
-    left: 67.4%;
-    top: 69%;
-    transform: translateX(-50%);
-    color: #000;
-    font: 700 clamp(11px, 5vw, 29px)/1 Arial, sans-serif;
-    font-size: 5.2cqw;
-    white-space: nowrap;
-}
 .logo-loader-company {
     margin: 22px 0 8px;
     color: #184676;

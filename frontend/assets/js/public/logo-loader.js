@@ -43,7 +43,7 @@
 
     try { sessionStorage.setItem('vtf_logo_intro_seen_v1', '1'); }
     catch (error) { console.warn('[logo-loader] Could not save the visit state.', error); }
-    loader.querySelector('img').src = 'assets/images/header-banner.720.webp?v=2';
+    loader.querySelector('img').src = 'assets/images/header-banner.720.webp?v=4';
     loader.hidden = false;
     var closed = false;
     var observer;
