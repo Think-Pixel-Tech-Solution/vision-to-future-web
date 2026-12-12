@@ -14,7 +14,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 test('public pages use a single CSS transition and only the homepage has a logo loader', () => {
     for (const page of ['index.html', 'about.html', 'services.html', 'planning.html',
         'approval-works.html', 'construction-works.html', 'projects.html', 'blogs.html',
-        'blog-details.html', 'contact.html']) {
+        'blog-details.html', 'contact.html', 'pricing.html']) {
         const html = read(page);
         assert.match(html, /page-transition\.css\?v=3/, page);
         assert.match(html, /motion\.js\?v=1/, page);
@@ -22,6 +22,7 @@ test('public pages use a single CSS transition and only the homepage has a logo 
         if (page === 'index.html') assert.match(html, /id="logoLoader"/);
         else assert.doesNotMatch(html, /id="logoLoader"/, page);
         assert.match(html, /style\.min\.css\?v=2/, page);
+        assert.match(html, /href="pricing\.html"[^>]*>Pricing<\/a>/, page);
     }
     const css = read('assets/css/page-transition.css');
     assert.match(css, /@view-transition\s*\{\s*navigation:\s*auto/);
@@ -37,19 +38,25 @@ test('public navigation remains visible across pages, history and refresh', { ti
     const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
     try { await fsp.access(edge); } catch { t.skip('Microsoft Edge is not available'); return; }
     const apiRequests = [];
-    let delayedAbout = false, aboutResponded = false, delayApis = false, slowStatsResponded = false;
+    let delayedAbout = false, aboutResponded = false, delayApis = false, slowStatsResponded = false, pricingFails = false;
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url, 'http://localhost');
         if (url.pathname.startsWith('/api/')) {
             apiRequests.push(url.pathname + url.search);
+            if (url.pathname === '/api/pricing-packages' && pricingFails) {
+                res.writeHead(503, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end('{"error":"Unavailable"}');
+                return;
+            }
+            const result = url.pathname === '/api/pricing-packages'
+                ? [{ id: 'basic', name: 'Basic', price: 2500, specs: ['Concrete work'] }] : [];
             if (delayApis) {
                 setTimeout(() => {
                     if (url.pathname === '/api/homepage-stats') slowStatsResponded = true;
-                    res.writeHead(200, { 'content-type': 'application/json' }).end('[]');
+                    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(result));
                 }, 3000);
                 return;
             }
-            res.writeHead(200, { 'content-type': 'application/json' }).end('[]');
+            res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(result));
             return;
         }
         const file = path.resolve(root, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
@@ -239,6 +246,18 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await evaluate("document.querySelector('a[href=\"index.html\"]').click()");
         await ready('index.html');
         assert.equal(await evaluate("Boolean(document.querySelector('#logoLoader:not([hidden])'))"), false, 'no logo loader when returning from another page');
+        await evaluate("document.querySelector('#mainMenu a[href=\"pricing.html\"]').click()");
+        await ready('pricing.html');
+        await waitFor("document.querySelector('#pricingCards').textContent.includes('Concrete work')");
+        assert.equal(await evaluate("document.querySelector('#mainMenu a[aria-current=page]').textContent"), 'Pricing');
+        assert.equal(await evaluate("document.querySelector('#pricingCards .pricing-price-number').dataset.priceTarget"), '2500');
+        pricingFails = true;
+        await send('Page.reload');
+        await ready('pricing.html');
+        await waitFor("document.querySelector('#pricingCards').textContent.includes('temporarily unavailable')");
+        pricingFails = false;
+        await evaluate("document.querySelector('#mainMenu a[href=\"index.html\"]').click()");
+        await ready('index.html');
         await send('Page.navigate', { url: base + '/index.html' });
         await ready('index.html');
         await evaluate(`(() => {
@@ -264,6 +283,13 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await evaluate('history.back()');
         await ready('index.html');
         await evaluate('history.forward()');
+        await ready('projects.html');
+        await evaluate("document.querySelector('.navbar-toggler').click()");
+        await waitFor("document.querySelector('#mainMenu').classList.contains('show')");
+        await evaluate("document.querySelector('#mainMenu a[href=\"pricing.html\"]').click()");
+        await ready('pricing.html');
+        await waitFor("document.querySelector('#pricingCards').textContent.includes('Concrete work')");
+        await evaluate('history.back()');
         await ready('projects.html');
         await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
         assert.equal(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"), true);
