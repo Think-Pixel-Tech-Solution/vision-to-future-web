@@ -53,161 +53,6 @@ body.project-details-open { overflow: hidden; }
     max-width: none;
 }
 
-body.home-page main,
-body.home-page .site-header {
-    transition: opacity .24s ease, transform .24s ease;
-}
-body.page-nav-out main,
-body.page-nav-out .site-header {
-    opacity: .14;
-    transform: translateY(4px);
-}
-
-/* ---------- Site preloader ---------- */
-.site-preloader {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: #ffffff;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 22px;
-    overflow: hidden;
-    transition: opacity .7s ease, visibility .7s ease;
-}
-html.intro-armed .site-preloader { display: flex; }
-.site-preloader::before,
-.site-preloader::after {
-    display: none;
-}
-.site-preloader.is-hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
-.site-preloader.is-hidden .preloader-inner {
-    transform: translateY(10px) scale(.98);
-    opacity: 0;
-    transition: transform .55s ease, opacity .55s ease;
-}
-.intro-fade-in main,
-.intro-fade-in .site-header {
-    animation: introContentIn .6s cubic-bezier(.22, 1, .36, 1) both;
-}
-.intro-active main,
-.intro-active .site-header { opacity: 0; }
-.intro-active .site-preloader { opacity: 1; visibility: visible; }
-.preloader-inner {
-    width: min(680px, 100%);
-    text-align: center;
-    position: relative;
-    z-index: 2;
-    padding: 16px 10px 12px;
-    animation: preloaderInnerIn .8s cubic-bezier(.22, 1, .36, 1) both;
-}
-.preloader-logo {
-    width: min(560px, 100%);
-    height: auto;
-    filter: drop-shadow(0 8px 18px rgba(25, 67, 110, .2));
-    animation: preloaderLogoIn .85s cubic-bezier(.22, 1, .36, 1) both;
-}
-.preloader-logo-wrap {
-    position: relative;
-    display: inline-block;
-    max-width: 100%;
-}
-.preloader-logo-wrap::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -35%;
-    width: 28%;
-    height: 100%;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(164, 210, 255, .6) 50%, rgba(255, 255, 255, 0) 100%);
-    transform: skewX(-18deg);
-    mix-blend-mode: screen;
-    animation: preloaderSweep 1.9s ease-in-out 1 both .6s;
-}
-.preloader-company {
-    margin: 22px 0 8px;
-    color: #184676;
-    font-family: var(--heading);
-    font-size: clamp(1.2rem, 3.2vw, 2rem);
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    text-shadow: 0 2px 8px rgba(59, 134, 212, .14);
-}
-.preloader-tagline {
-    margin: 0;
-    color: #4a637f;
-    font-family: var(--heading);
-    font-size: clamp(.85rem, 2.2vw, 1.15rem);
-    letter-spacing: .28em;
-    text-transform: uppercase;
-    animation: preloaderTaglinePulse 2.3s ease-in-out infinite;
-}
-.preloader-company .preloader-letter {
-    display: inline-block;
-    opacity: 0;
-    transform: translateY(12px);
-    animation: preloaderLetter .5s ease forwards;
-}
-.preloader-progress {
-    width: min(340px, 78%);
-    height: 5px;
-    margin: 26px auto 0;
-    border-radius: 999px;
-    background: #dde6f0;
-    box-shadow: none;
-    overflow: hidden;
-}
-.preloader-progress-fill {
-    width: 0;
-    height: 100%;
-    background: linear-gradient(90deg, #8fd1ff 0%, #2f86d3 46%, #d8e6f4 100%);
-    box-shadow: 0 0 10px rgba(47, 134, 211, .35);
-    transition: width .32s ease;
-}
-.preloader-loading-text {
-    margin: 14px 0 0;
-    color: #587391;
-    font-family: var(--heading);
-    font-size: .88rem;
-    letter-spacing: .22em;
-    text-transform: uppercase;
-    animation: preloaderTaglinePulse 2s ease-in-out infinite .18s;
-}
-@keyframes preloaderLogoIn {
-    from { opacity: 0; transform: translateY(14px) scale(.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes preloaderLetter {
-    to { opacity: 1; transform: translateY(0); }
-}
-@keyframes preloaderInnerIn {
-    from { opacity: 0; transform: translateY(20px) scale(.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes preloaderBar {
-    0% { transform: translateX(-120%); }
-    100% { transform: translateX(320%); }
-}
-@keyframes preloaderSweep {
-    0% { left: -35%; opacity: 0; }
-    14% { opacity: 1; }
-    85% { opacity: 1; }
-    100% { left: 130%; opacity: 0; }
-}
-@keyframes preloaderTaglinePulse {
-    0%, 100% { opacity: .8; }
-    50% { opacity: 1; }
-}
-@keyframes introContentIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
 h1, h2, h3, h4, h5, h6 {
     font-family: var(--heading);
     color: var(--heading-color);
@@ -3479,30 +3324,10 @@ body:not(.admin-page) .btn-primary-custom:focus-visible,
     .project-gallery-featured,
     .project-gallery-thumb,
     .project-details-close { transition: none; }
-    .site-preloader::before,
-    .site-preloader::after,
-    .preloader-inner,
-    .preloader-company .preloader-letter,
-    .preloader-logo-wrap::after,
-    .preloader-tagline,
-    .preloader-logo,
-    .preloader-loading-text { animation: none; }
-    .preloader-progress-fill { transition: none; }
 }
 
 /* Global motion is progressive enhancement: content remains visible without JavaScript. */
-@view-transition { navigation: auto; }
-@keyframes page-enter {
-    from { opacity: 0; transform: translateY(25px) scale(.995); }
-    to { opacity: 1; transform: none; }
-}
-@keyframes page-exit {
-    from { opacity: 1; transform: none; }
-    to { opacity: 0; transform: scale(.995); }
-}
 @media (prefers-reduced-motion: no-preference) {
-    ::view-transition-old(root) { animation: page-exit 220ms cubic-bezier(.22, 1, .36, 1) both; }
-    ::view-transition-new(root) { animation: page-enter 450ms cubic-bezier(.22, 1, .36, 1) both; }
     .motion-pending { opacity: 0; }
     .motion-pending:focus-within { opacity: 1; }
     .btn { transition: background-color .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s; }
@@ -3516,7 +3341,6 @@ body:not(.admin-page) .btn-primary-custom:focus-visible,
     .services-dropdown, .services-submenu { animation-duration: .25s; }
 }
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
     .motion-pending { opacity: 1; }
     .service-card, .why-card, .team-card, .about-img, .service-media img,
     .project-card img, .team-media img, .btn, .btn i { transition: none; }

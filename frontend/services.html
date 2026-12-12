@@ -17,32 +17,11 @@
     <link rel="stylesheet" href="assets/css/font-awesome.min.css?v=2">
 
     <!-- Theme CSS -->
-    <link rel="stylesheet" href="assets/css/style.min.css?v=1">
+    <link rel="stylesheet" href="assets/css/style.min.css?v=2">
+    <link rel="stylesheet" href="assets/css/page-transition.css?v=2">
     <link rel="stylesheet" href="assets/css/floating-social.css">
-    <script>
-        (function () {
-            try {
-                var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
-                var isReload = (nav && nav.type === 'reload') || (performance.navigation && performance.navigation.type === 1);
-                if (isReload || !sessionStorage.getItem('vtf_intro_seen_v1')) document.documentElement.classList.add('intro-armed');
-            } catch (error) {
-                document.documentElement.classList.add('intro-armed');
-            }
-        })();
-    </script>
 </head>
 <body id="top" class="service-page">
-    <div class="site-preloader" id="sitePreloader" aria-hidden="true">
-        <div class="preloader-inner">
-            <span class="preloader-logo-wrap">
-                <picture><source srcset="assets/images/vision-engineering-banner-horizontal.360.webp 360w, assets/images/vision-engineering-banner-horizontal.720.webp 720w, assets/images/vision-engineering-banner-horizontal.1120.webp 1120w, assets/images/vision-engineering-banner-horizontal.1680.webp 1680w, assets/images/vision-engineering-banner-horizontal.optimized.webp 2164w" sizes="(max-width: 560px) 100vw, 560px" type="image/webp"><img class="preloader-logo" src="assets/images/vision-engineering-banner-horizontal.png" alt="Vision To Future - Planners and Developers" width="2164" height="727"></picture>
-            </span>
-            <p class="preloader-company">The Address To Your</p>
-            <p class="preloader-tagline">new Life Style.</p>
-            <span class="preloader-progress"><span class="preloader-progress-fill" id="preloaderProgressFill"></span></span>
-            <p class="preloader-loading-text" id="preloaderLoadingText">Loading Experience...</p>
-        </div>
-    </div>
 
     <!-- ================= HEADER / NAVBAR ================= -->
     <header class="site-header" id="site-header">
@@ -222,7 +201,7 @@
     <!-- Vendor JS -->
     <script src="assets/js/common/bootstrap.bundle.min.js"></script>
     <!-- Theme JS -->
-    <script src="assets/js/public/main.min.js?v=1"></script>
+    <script src="assets/js/public/main.min.js?v=2"></script>
     <script src="assets/js/public/motion.js"></script>
     <script src="assets/js/public/floating-social.js"></script>
     <script src="assets/js/public/enquiry-popup.js?v=2"></script>

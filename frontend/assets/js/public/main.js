@@ -5,96 +5,6 @@
     'use strict';
 
     document.addEventListener('DOMContentLoaded', function () {
-        /* ---------- Initial preloader ---------- */
-        var preloader = document.getElementById('sitePreloader');
-        if (preloader) {
-            var shouldShowIntro = document.documentElement.classList.contains('intro-armed');
-            if (!shouldShowIntro) {
-                if (preloader.parentNode) preloader.parentNode.removeChild(preloader);
-            } else {
-                var preloaderCompany = preloader.querySelector('.preloader-company');
-                var preloaderTagline = preloader.querySelector('.preloader-tagline');
-                var preloaderProgressFill = document.getElementById('preloaderProgressFill');
-                var preloaderLoadingText = document.getElementById('preloaderLoadingText');
-                var preloaderReduceMotion = window.matchMedia &&
-                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                var introStart = Date.now();
-                var introMinDuration = preloaderReduceMotion ? 400 : 3000;
-                var introProgress = preloaderReduceMotion ? 100 : 0;
-                var introFinished = preloaderReduceMotion;
-                var introAnimationFrame;
-
-                document.body.classList.add('intro-active');
-
-                if (preloaderCompany && !preloaderReduceMotion) {
-                    var companyText = preloaderCompany.textContent || '';
-                    preloaderCompany.innerHTML = '';
-                    Array.prototype.forEach.call(companyText.split(''), function (letter, index) {
-                        var span = document.createElement('span');
-                        span.className = 'preloader-letter';
-                        span.textContent = letter === ' ' ? '\u00A0' : letter;
-                        span.style.animationDelay = (index * 0.045) + 's';
-                        preloaderCompany.appendChild(span);
-                    });
-                    if (preloaderTagline) preloaderTagline.style.animationDelay = '0.55s';
-                }
-
-                var setIntroLoadingText = function (value) {
-                    if (preloaderLoadingText) preloaderLoadingText.textContent = value;
-                };
-                var renderIntroProgress = function () {
-                    if (preloaderProgressFill) preloaderProgressFill.style.width = introProgress + '%';
-                    setIntroLoadingText('Loading Experience...');
-                };
-                renderIntroProgress();
-
-                var markIntroReady = function () {
-                    introFinished = true;
-                };
-
-                var preloaderHidden = false;
-                var hidePreloader = function () {
-                    if (preloaderHidden) return;
-                    preloaderHidden = true;
-                    preloader.classList.add('is-hidden');
-                    document.body.classList.remove('intro-active');
-                    document.body.classList.add('intro-fade-in');
-                    document.documentElement.classList.remove('intro-armed');
-                    try {
-                        sessionStorage.setItem('vtf_intro_seen_v1', '1');
-                    } catch (error) {
-                        // Ignore storage limitations.
-                    }
-                    window.setTimeout(function () {
-                        if (preloader && preloader.parentNode) preloader.parentNode.removeChild(preloader);
-                        document.body.classList.remove('intro-fade-in');
-                    }, 700);
-                    if (introAnimationFrame) window.cancelAnimationFrame(introAnimationFrame);
-                };
-
-                var tickIntroProgress = function () {
-                    var elapsed = Date.now() - introStart;
-                    var computed = Math.min(100, (elapsed / introMinDuration) * 100);
-                    if (!introFinished) computed = Math.min(computed, 95);
-                    introProgress = computed;
-                    renderIntroProgress();
-
-                    if (introFinished && elapsed >= introMinDuration) {
-                        introProgress = 100;
-                        renderIntroProgress();
-                        hidePreloader();
-                        return;
-                    }
-                    introAnimationFrame = window.requestAnimationFrame(tickIntroProgress);
-                };
-
-                window.addEventListener('load', markIntroReady, { once: true });
-                if (document.readyState === 'complete') markIntroReady();
-                window.setTimeout(markIntroReady, 10000);
-                introAnimationFrame = window.requestAnimationFrame(tickIntroProgress);
-            }
-        }
-
         /* ---------- Hero image and headline slideshow ---------- */
         var hero = document.querySelector('.hero');
         var heroCopy = document.getElementById('heroCopy');
@@ -467,32 +377,6 @@
                 });
             });
         }
-
-        /* ---------- Homepage summary navigation transition ---------- */
-        function initSummaryCardNavigationTransition() {
-            if (!document.body.classList.contains('home-page')) return;
-            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            var links = document.querySelectorAll(
-                '.summary-card, .summary-mini-card, .project-summary-card, .testimonial-summary-card, .summary-section-link'
-            );
-            links.forEach(function (link) {
-                link.addEventListener('click', function (event) {
-                    if (event.defaultPrevented || event.button !== 0) return;
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                    var href = link.getAttribute('href');
-                    if (!href || href.charAt(0) === '#') return;
-                    var targetUrl = new URL(href, window.location.href);
-                    if (targetUrl.origin !== window.location.origin) return;
-                    event.preventDefault();
-                    document.body.classList.add('page-nav-out');
-                    window.setTimeout(function () {
-                        window.location.href = targetUrl.href;
-                    }, 220);
-                });
-            });
-        }
-
-        initSummaryCardNavigationTransition();
 
         /* ---------- Dynamic copyright year ---------- */
         if (yearEl) {

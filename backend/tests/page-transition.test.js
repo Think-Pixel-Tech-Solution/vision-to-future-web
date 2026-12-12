@@ -1,0 +1,200 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const fsp = require('node:fs/promises');
+const path = require('node:path');
+const os = require('node:os');
+const http = require('node:http');
+const { spawn } = require('node:child_process');
+
+const root = path.join(__dirname, '../../frontend');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('public pages use a single CSS transition without the legacy loader', () => {
+    for (const page of ['index.html', 'about.html', 'services.html', 'planning.html',
+        'approval-works.html', 'construction-works.html', 'projects.html', 'blogs.html',
+        'blog-details.html', 'contact.html']) {
+        const html = read(page);
+        assert.match(html, /page-transition\.css\?v=2/, page);
+        assert.doesNotMatch(html, /sitePreloader|intro-armed/, page);
+        assert.match(html, /style\.min\.css\?v=2/, page);
+    }
+    const css = read('assets/css/page-transition.css');
+    assert.match(css, /@view-transition\s*\{\s*navigation:\s*auto/);
+    assert.match(css, /page-exit-subtle 180ms ease-out/);
+    assert.match(css, /page-enter-reveal 300ms ease-out/);
+    assert.match(css, /translateY\(8px\)/);
+    assert.match(css, /prefers-reduced-motion:\s*reduce/);
+    assert.doesNotMatch(read('assets/js/public/main.js'), /page-nav-out|intro-armed/);
+    assert.doesNotMatch(read('admin/index.html'), /page-transition\.css/);
+});
+
+test('public navigation remains visible across pages, history and refresh', { timeout: 60000 }, async t => {
+    const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+    try { await fsp.access(edge); } catch { t.skip('Microsoft Edge is not available'); return; }
+    const server = http.createServer(async (req, res) => {
+        const url = new URL(req.url, 'http://localhost');
+        if (url.pathname.startsWith('/api/')) {
+            res.writeHead(200, { 'content-type': 'application/json' }).end('[]');
+            return;
+        }
+        const file = path.resolve(root, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
+        if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
+        try {
+            let content = await fsp.readFile(file);
+            if (file.endsWith('.html')) {
+                content = Buffer.from(content.toString()
+                    .replace('<head>', '<head><script>window.VTF_API_BASE_URL=location.origin</script>')
+                    .replace(/<script[^>]+src="https?:[^"]+"[^>]*><\/script>/g, '')
+                    .replace(/<link[^>]+href="https?:[^"]+"[^>]*>/g, ''));
+                res.setHeader('content-type', 'text/html');
+            } else if (file.endsWith('.js')) res.setHeader('content-type', 'application/javascript');
+            else if (file.endsWith('.css')) res.setHeader('content-type', 'text/css');
+            res.end(content);
+        } catch { res.writeHead(404).end(); }
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const profile = await fsp.mkdtemp(path.join(os.tmpdir(), 'vtf-transition-'));
+    const child = spawn(edge, ['--headless', '--no-first-run',
+        '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'],
+    { stdio: 'ignore', windowsHide: true });
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    let socket;
+    try {
+        let port;
+        for (let i = 0; i < 100; i++) {
+            try { port = Number((await fsp.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]); break; }
+            catch (error) { if (error.code !== 'ENOENT') throw error; await sleep(100); }
+        }
+        assert.ok(port, 'browser debugging port must be available');
+        const targets = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+        socket = new WebSocket(targets.find(target => target.type === 'page').webSocketDebuggerUrl);
+        await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+        let sequence = 0;
+        const pending = new Map();
+        socket.onmessage = event => {
+            const message = JSON.parse(event.data), task = pending.get(message.id);
+            if (!task) return;
+            pending.delete(message.id);
+            if (message.error) task.reject(new Error(message.error.message));
+            else task.resolve(message.result);
+        };
+        const send = (method, params = {}) => new Promise((resolve, reject) => {
+            const id = ++sequence;
+            pending.set(id, { resolve, reject });
+            socket.send(JSON.stringify({ id, method, params }));
+        });
+        const evaluate = async expression => {
+            const result = await send('Runtime.evaluate', { expression, returnByValue: true, userGesture: true, awaitPromise: true });
+            assert.ok(!result.exceptionDetails, JSON.stringify(result.exceptionDetails));
+            return result.result.value;
+        };
+        const waitFor = async expression => {
+            for (let i = 0; i < 150; i++) {
+                try { if (await evaluate(expression)) return; } catch (error) {
+                    if (!/context|navigation/i.test(error.message)) throw error;
+                }
+                await sleep(50);
+            }
+            assert.fail('Timed out waiting for ' + expression);
+        };
+        await send('Page.enable');
+        await send('Network.enable');
+        await send('Network.setBlockedURLs', { urls: ['https://*'] });
+        const ready = async page => {
+            await waitFor(`location.pathname.endsWith('/${page}') && document.readyState==='complete'`);
+            assert.equal(await evaluate("Boolean(document.querySelector('main')) && getComputedStyle(document.querySelector('main')).visibility === 'visible' && getComputedStyle(document.querySelector('main')).opacity === '1'"), true, page);
+            assert.equal(await evaluate("Boolean(document.querySelector('#sitePreloader'))"), false, page);
+        };
+        await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+        await send('Page.navigate', { url: base + '/index.html' });
+        await ready('index.html');
+        await sleep(500);
+        const transitionStyles = `new Promise((resolve, reject) => {
+            const transition = document.startViewTransition(() => {});
+            transition.ready.then(() => {
+                const incoming = getComputedStyle(document.documentElement, '::view-transition-new(root)');
+                const outgoing = getComputedStyle(document.documentElement, '::view-transition-old(root)');
+                const styles = [incoming.animationName, incoming.animationDuration, outgoing.animationName,
+                    outgoing.animationDuration, incoming.mixBlendMode, outgoing.mixBlendMode];
+                transition.finished.then(() => resolve(styles), reject);
+            }, reject);
+        })`;
+        if (await evaluate("'startViewTransition' in document")) {
+            assert.deepEqual(await evaluate(transitionStyles),
+                ['page-enter-reveal', '0.3s', 'page-exit-subtle', '0.18s', 'normal', 'normal']);
+        }
+        for (const page of ['services.html', 'projects.html', 'blogs.html', 'contact.html']) {
+            if (page === 'services.html') {
+                await evaluate("document.querySelector('a.summary-section-link[href=\"services.html\"]').focus()");
+                await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+                await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+            } else await evaluate(`document.querySelector('a[href="${page}"]').click()`);
+            await ready(page);
+            await evaluate('history.back()');
+            await ready('index.html');
+        }
+        await send('Page.reload');
+        await ready('index.html');
+        for (const page of ['services.html', 'projects.html', 'blogs.html', 'contact.html']) {
+            await evaluate(`document.querySelector('a[href="${page}"]').click()`);
+            await ready(page);
+        }
+        await send('Page.navigate', { url: base + '/index.html' });
+        await ready('index.html');
+        await evaluate(`(() => {
+            const link = document.createElement('a');
+            link.href = 'projects.html'; link.target = '_blank'; link.rel = 'noopener';
+            document.body.append(link); link.click(); link.remove();
+        })()`);
+        let opened;
+        for (let i = 0; i < 100; i++) {
+            const { targetInfos } = await send('Target.getTargets');
+            opened = targetInfos.find(target => target.type === 'page' && target.url === base + '/projects.html');
+            if (opened) break;
+            await sleep(50);
+        }
+        assert.ok(opened, 'internal new-tab link opens the requested page');
+        await send('Target.closeTarget', { targetId: opened.targetId });
+        await ready('index.html');
+        await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+        await evaluate("document.querySelector('.navbar-toggler').click()");
+        await waitFor("document.querySelector('#mainMenu').classList.contains('show')");
+        await evaluate("document.querySelector('#mainMenu a[href=\"projects.html\"]').click()");
+        await ready('projects.html');
+        await evaluate('history.back()');
+        await ready('index.html');
+        await evaluate('history.forward()');
+        await ready('projects.html');
+        await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        assert.equal(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"), true);
+        await evaluate('history.back()');
+        await ready('index.html');
+        await evaluate(`['projects.html', 'blogs.html', 'contact.html'].forEach(page =>
+            document.querySelector('#mainMenu a[href="' + page + '"]').click())`);
+        await waitFor("['/projects.html', '/blogs.html', '/contact.html'].includes(location.pathname) && document.readyState==='complete'");
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('main')).opacity"), '1');
+        await send('Page.navigate', { url: base + '/index.html' });
+        await ready('index.html');
+        if (await evaluate("'startViewTransition' in document")) {
+            await sleep(500);
+            const styles = await evaluate(transitionStyles);
+            assert.equal(styles[0], 'none');
+            assert.equal(styles[2], 'none');
+        }
+        await send('Page.navigate', { url: base + '/admin/index.html' });
+        await waitFor("location.pathname.endsWith('/admin/index.html') && document.readyState==='complete'");
+        assert.equal(await evaluate("Boolean(document.querySelector('link[href*=\"page-transition.css\"]'))"), false);
+        await send('Emulation.setScriptExecutionDisabled', { value: true });
+        await send('Page.navigate', { url: base + '/services.html' });
+        await ready('services.html');
+    } finally {
+        if (socket) socket.close();
+        child.kill();
+        await new Promise(resolve => child.once('close', resolve));
+        await fsp.rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    }
+});
