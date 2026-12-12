@@ -139,7 +139,9 @@
             var heroStatsInitialized = false;
             function loadPublicHeroStats() {
                 var requestId = ++heroStatsRequestId;
-                window.VTFHomepageStatsAPI.list(true).then(function (stats) {
+                (window.VTFHomepageInitialData
+                    ? window.VTFHomepageInitialData.take('stats', function () { return window.VTFHomepageStatsAPI.list(true); })
+                    : window.VTFHomepageStatsAPI.list(true)).then(function (stats) {
                     if (requestId !== heroStatsRequestId) return;
                     var message = document.getElementById('heroStatsPublicNotice');
                     if (message) {
@@ -1167,7 +1169,9 @@
             var projectsStarted = false;
             function loadPublicProjects() {
                 var current = ++projectRequest;
-                window.VTFProjectsAPI.list().then(function (projects) {
+                (window.VTFHomepageInitialData
+                    ? window.VTFHomepageInitialData.take('projects', function () { return window.VTFProjectsAPI.list(); })
+                    : window.VTFProjectsAPI.list()).then(function (projects) {
                     if (current !== projectRequest) return;
                     projectsCatalog = projects.map(normalizeProject);
                     setProjectCounts();
@@ -1402,7 +1406,9 @@
             var pricingStarted = false;
             function loadPublicPricing() {
                 var requestId = ++pricingRequestId;
-                window.VTFPricingAPI.list(true).then(function (packages) {
+                (window.VTFHomepageInitialData
+                    ? window.VTFHomepageInitialData.take('pricing', function () { return window.VTFPricingAPI.list(true); })
+                    : window.VTFPricingAPI.list(true)).then(function (packages) {
                     if (requestId !== pricingRequestId) return;
                     pricingPackages = packages;
                     renderPricingCards();

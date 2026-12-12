@@ -45,3 +45,19 @@ test('public clients opt in while admin reads and writes bypass the cache', asyn
         assert.equal(call.options.cache, 'no-store');
     }
 });
+
+test('public blogs remain available if categories fail', async () => {
+    const calls = [];
+    const location = { hostname: 'example.test', origin: 'https://example.test', protocol: 'https:' };
+    const window = { location, VTFBlogData: { slugify: value => value, formatBytes: value => value } };
+    const context = vm.createContext({ window, location, console: { error() {} }, fetch: async url => {
+        calls.push(url);
+        if (url.includes('blog-categories')) throw new Error('offline');
+        return { ok: true, json: async () => [{ id: 'one', title: 'Post', status: 'published', media: [] }] };
+    } });
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../../frontend/assets/js/blog/blog-api-data.js'), 'utf8'), context);
+    await window.VTFBlogData.load(false);
+    assert.equal(calls.length, 2);
+    assert.equal(window.VTFBlogData.getPublishedBlogs()[0].title, 'Post');
+    assert.equal(window.VTFBlogData.getCategories().length, 0);
+});

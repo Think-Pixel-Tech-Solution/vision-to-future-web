@@ -354,7 +354,9 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         function loadBlogs() {
-            BlogData.load(false).then(function () {
+            (window.VTFHomepageInitialData
+                ? window.VTFHomepageInitialData.take('blogs', function () { return BlogData.load(false); })
+                : BlogData.load(false)).then(function () {
                 renderLatestSection();
                 renderListingPage();
                 renderDetailPage();

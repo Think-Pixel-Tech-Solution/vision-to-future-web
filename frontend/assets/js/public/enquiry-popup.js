@@ -262,6 +262,10 @@
         });
         function auto() {
             if (seen) return;
+            var loader = document.getElementById('logoLoader');
+            if (loader && !loader.hidden && getComputedStyle(loader).visibility !== 'hidden' && !loader.classList.contains('is-hidden')) {
+                autoTimer = window.setTimeout(auto,250);return;
+            }
             if (document.visibilityState === 'hidden' || document.querySelector('dialog[open],#projectDetailsOverlay.is-open')) {
                 autoTimer = window.setTimeout(auto,1000);return;
             }

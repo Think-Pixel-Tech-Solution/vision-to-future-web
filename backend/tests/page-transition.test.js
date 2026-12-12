@@ -11,13 +11,15 @@ const { spawn } = require('node:child_process');
 const root = path.join(__dirname, '../../frontend');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('public pages use a single CSS transition without the legacy loader', () => {
+test('public pages use a single CSS transition and only the homepage has a logo loader', () => {
     for (const page of ['index.html', 'about.html', 'services.html', 'planning.html',
         'approval-works.html', 'construction-works.html', 'projects.html', 'blogs.html',
         'blog-details.html', 'contact.html']) {
         const html = read(page);
         assert.match(html, /page-transition\.css\?v=2/, page);
         assert.doesNotMatch(html, /sitePreloader|intro-armed/, page);
+        if (page === 'index.html') assert.match(html, /id="logoLoader"/);
+        else assert.doesNotMatch(html, /id="logoLoader"/, page);
         assert.match(html, /style\.min\.css\?v=2/, page);
     }
     const css = read('assets/css/page-transition.css');
@@ -33,9 +35,11 @@ test('public pages use a single CSS transition without the legacy loader', () =>
 test('public navigation remains visible across pages, history and refresh', { timeout: 60000 }, async t => {
     const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
     try { await fsp.access(edge); } catch { t.skip('Microsoft Edge is not available'); return; }
+    const apiRequests = [];
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url, 'http://localhost');
         if (url.pathname.startsWith('/api/')) {
+            apiRequests.push(url.pathname + url.search);
             res.writeHead(200, { 'content-type': 'application/json' }).end('[]');
             return;
         }
@@ -49,6 +53,13 @@ test('public navigation remains visible across pages, history and refresh', { ti
                     .replace(/<script[^>]+src="https?:[^"]+"[^>]*><\/script>/g, '')
                     .replace(/<link[^>]+href="https?:[^"]+"[^>]*>/g, ''));
                 res.setHeader('content-type', 'text/html');
+                if (url.pathname === '/index.html' && url.searchParams.has('slowintro')) {
+                    const html = content.toString();
+                    const split = html.indexOf('    <!-- ================= HERO');
+                    res.write(html.slice(0, split));
+                    setTimeout(() => res.end(html.slice(split)), 1100);
+                    return;
+                }
             } else if (file.endsWith('.js')) res.setHeader('content-type', 'application/javascript');
             else if (file.endsWith('.css')) res.setHeader('content-type', 'text/css');
             res.end(content);
@@ -104,14 +115,33 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await send('Page.enable');
         await send('Network.enable');
         await send('Network.setBlockedURLs', { urls: ['https://*'] });
+        await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+            if (location.origin === ${JSON.stringify(base)}) sessionStorage.setItem('vtf_project_enquiry_seen_v1', '1');
+        ` });
         const ready = async page => {
             await waitFor(`location.pathname.endsWith('/${page}') && document.readyState==='complete'`);
             assert.equal(await evaluate("Boolean(document.querySelector('main')) && getComputedStyle(document.querySelector('main')).visibility === 'visible' && getComputedStyle(document.querySelector('main')).opacity === '1'"), true, page);
             assert.equal(await evaluate("Boolean(document.querySelector('#sitePreloader'))"), false, page);
+            await waitFor("!document.querySelector('#logoLoader') || document.querySelector('#logoLoader').hidden || getComputedStyle(document.querySelector('#logoLoader')).opacity === '0'");
         };
         await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-        await send('Page.navigate', { url: base + '/index.html' });
+        await send('Page.navigate', { url: base + '/index.html?slowintro=1' });
+        await waitFor("Boolean(document.querySelector('#logoLoader:not([hidden])'))");
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('#logoLoader')).visibility"), 'visible');
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('.logo-loader-image')).animationName"), 'logo-loader-reveal');
         await ready('index.html');
+        for (const endpoint of ['blogs', 'blog-categories', 'homepage-stats', 'projects', 'pricing-packages']) {
+            assert.equal(apiRequests.filter(request => request === '/api/' + endpoint + '?public=1').length, 1, endpoint);
+        }
+        for (const selector of ['#latestBlogsGrid', '#projectsSummaryGrid', '#pricingCardsWrap']) {
+            if (await evaluate(`Boolean(document.querySelector('${selector}'))`)) {
+                await evaluate(`document.querySelector('${selector}').scrollIntoView()`);
+                await sleep(350);
+            }
+        }
+        for (const endpoint of ['blogs', 'blog-categories', 'homepage-stats', 'projects', 'pricing-packages']) {
+            assert.equal(apiRequests.filter(request => request === '/api/' + endpoint + '?public=1').length, 1, endpoint + ' after scrolling');
+        }
         await sleep(500);
         const transitionStyles = `new Promise((resolve, reject) => {
             const transition = document.startViewTransition(() => {});
@@ -138,11 +168,15 @@ test('public navigation remains visible across pages, history and refresh', { ti
             await ready('index.html');
         }
         await send('Page.reload');
+        await waitFor("Boolean(document.querySelector('#logoLoader:not([hidden])'))");
         await ready('index.html');
         for (const page of ['services.html', 'projects.html', 'blogs.html', 'contact.html']) {
             await evaluate(`document.querySelector('a[href="${page}"]').click()`);
             await ready(page);
         }
+        await evaluate("document.querySelector('a[href=\"index.html\"]').click()");
+        await ready('index.html');
+        assert.equal(await evaluate("Boolean(document.querySelector('#logoLoader:not([hidden])'))"), false, 'no logo loader when returning from another page');
         await send('Page.navigate', { url: base + '/index.html' });
         await ready('index.html');
         await evaluate(`(() => {
@@ -171,7 +205,12 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await ready('projects.html');
         await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
         assert.equal(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"), true);
-        await evaluate('history.back()');
+        await send('Page.navigate', { url: base + '/index.html?slowintro=1' });
+        await ready('index.html');
+        await send('Page.reload');
+        await waitFor("Boolean(document.querySelector('#logoLoader:not([hidden])'))");
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('.logo-loader-image')).animationName"), 'none');
+        assert.equal(await evaluate("document.querySelector('#logoLoader').getBoundingClientRect().width <= innerWidth"), true);
         await ready('index.html');
         await evaluate(`['projects.html', 'blogs.html', 'contact.html'].forEach(page =>
             document.querySelector('#mainMenu a[href="' + page + '"]').click())`);
@@ -189,8 +228,9 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await waitFor("location.pathname.endsWith('/admin/index.html') && document.readyState==='complete'");
         assert.equal(await evaluate("Boolean(document.querySelector('link[href*=\"page-transition.css\"]'))"), false);
         await send('Emulation.setScriptExecutionDisabled', { value: true });
-        await send('Page.navigate', { url: base + '/services.html' });
-        await ready('services.html');
+        await send('Page.navigate', { url: base + '/index.html' });
+        await ready('index.html');
+        assert.equal(await evaluate("document.querySelector('#logoLoader').hidden"), true);
     } finally {
         if (socket) socket.close();
         child.kill();

@@ -61,6 +61,18 @@
         slugify:helper.slugify, formatBytes:helper.formatBytes,
         initDemoData:function () {},
         load:async function (admin) {
+            if (!admin) {
+                var publicResults = await Promise.allSettled([
+                    request('/api/blogs?public=1', { cache:'default' }),
+                    request('/api/blog-categories?public=1', { cache:'default' })
+                ]);
+                if (publicResults[1].status === 'fulfilled') categories = publicResults[1].value;
+                else console.error('[blogs] Unable to load categories:', publicResults[1].reason);
+                if (publicResults[0].status === 'rejected') throw publicResults[0].reason;
+                posts = publicResults[0].value.map(normalize);
+                media = [];
+                return;
+            }
             var result = await Promise.all([request('/api/blogs' + (admin ? '?admin=1' : '?public=1'), admin ? {} : { cache:'default' }),
                 request('/api/blog-categories' + (admin ? '?admin=1' : '?public=1'), admin ? {} : { cache:'default' }),
                 admin ? request('/api/blog-media') : Promise.resolve([])]);
