@@ -95,7 +95,8 @@
         if (window.VTFAdminUI && typeof window.VTFAdminUI.confirm === 'function') {
             return window.VTFAdminUI.confirm(options);
         }
-        return Promise.resolve(window.confirm((options && options.message) || 'Are you sure you want to continue?'));
+        console.error('[blog] Confirmation system is unavailable.');
+        return Promise.resolve(false);
     }
 
     function collectFormData(status) {
@@ -588,6 +589,7 @@
             if (state.busy) return;
             if (state.pendingUpload) { setNotice('Retry the unfinished upload or reset the blog form before saving.', 'error'); return; }
             setBusy(true);
+            window.VTFNotifications.setLoading(byId('saveDraftBtn'), true);
             try {
                 await BlogData.saveBlog(collectFormData('draft'));
                 setNotice('Blog saved as draft.', 'success');
@@ -598,13 +600,14 @@
                 document.dispatchEvent(new CustomEvent('vtf-admin-data-updated'));
             } catch (error) {
                 setNotice(error.message || 'Unable to save draft.', 'error');
-            } finally { setBusy(false); }
+            } finally { window.VTFNotifications.setLoading(byId('saveDraftBtn'), false); setBusy(false); }
         });
 
         byId('publishBlogBtn').addEventListener('click', async function () {
             if (state.busy) return;
             if (state.pendingUpload) { setNotice('Retry the unfinished upload or reset the blog form before publishing.', 'error'); return; }
             setBusy(true);
+            window.VTFNotifications.setLoading(byId('publishBlogBtn'), true);
             try {
                 await BlogData.saveBlog(collectFormData('published'));
                 setNotice('Blog published successfully.', 'success');
@@ -615,7 +618,7 @@
                 document.dispatchEvent(new CustomEvent('vtf-admin-data-updated'));
             } catch (error) {
                 setNotice(error.message || 'Unable to publish blog.', 'error');
-            } finally { setBusy(false); }
+            } finally { window.VTFNotifications.setLoading(byId('publishBlogBtn'), false); setBusy(false); }
         });
 
         byId('manageSearchInput').addEventListener('input', renderManageTable);
@@ -649,9 +652,11 @@
             if (action === 'toggle-status') {
                 var blog = BlogData.getBlogById(id);
                 if (!blog) return;
+                var wasPublished = blog.status === 'published';
                 setBusy(true);
                 try {
-                    await BlogData.setBlogStatus(id, blog.status === 'published' ? 'draft' : 'published');
+                    await BlogData.setBlogStatus(id, wasPublished ? 'draft' : 'published');
+                    setNotice(wasPublished ? 'Blog moved to draft.' : 'Blog published successfully.', 'success');
                     renderDashboard();
                     renderManageTable();
                     document.dispatchEvent(new CustomEvent('vtf-admin-data-updated'));
@@ -661,15 +666,19 @@
             }
             if (action === 'delete') {
                 setBusy(true);
-                confirmAction({ title: 'Delete Blog Post', message: 'Delete this blog post permanently?' }).then(async function (ok) {
+                confirmAction({
+                    title: 'Delete Blog Post?',
+                    message: 'Delete this blog post permanently? This action cannot be undone.',
+                    confirmLabel: 'Delete',
+                    onConfirm: function () { return BlogData.deleteBlog(id); },
+                    successMessage: 'The blog post has been deleted successfully.'
+                }).then(function (ok) {
                     if (!ok) return;
-                    await BlogData.deleteBlog(id);
                     if (id === state.editingBlogId) clearEditor();
                     renderDashboard();
                     renderManageTable();
                     document.dispatchEvent(new CustomEvent('vtf-admin-data-updated'));
-                    setNotice('Blog deleted successfully.', 'success');
-                }).catch(function (error) { setNotice(error.message || 'Unable to delete blog.', 'error'); })
+                }).catch(function () { console.error('[blog] Could not update the page after deletion.'); setNotice('Unable to refresh the blog list.', 'error'); })
                     .finally(function () { setBusy(false); });
             }
         });
@@ -682,11 +691,12 @@
                 return;
             }
             if (event.target.matches('[data-remove-type="featured"]')) {
+                setBusy(true);
                 confirmAction({ title: 'Remove Featured Media', message: 'Remove the selected featured media?' }).then(function (ok) {
                     if (!ok) return;
                     state.featuredMedia = null;
                     renderSelectedMedia();
-                });
+                }).finally(function () { setBusy(false); });
             }
         });
         byId('selectedAdditionalImages').addEventListener('click', function (event) {
@@ -700,11 +710,12 @@
             if (!btn) return;
             var index = Number(btn.getAttribute('data-index'));
             if (!Number.isNaN(index)) {
+                setBusy(true);
                 confirmAction({ title: 'Remove Image', message: 'Remove this additional image?' }).then(function (ok) {
                     if (!ok) return;
                     state.additionalMedia.splice(index, 1);
                     renderSelectedMedia();
-                });
+                }).finally(function () { setBusy(false); });
             }
         });
         byId('selectedVideos').addEventListener('click', function (event) {
@@ -713,11 +724,12 @@
             if (!btn) return;
             var index = Number(btn.getAttribute('data-index'));
             if (!Number.isNaN(index)) {
+                setBusy(true);
                 confirmAction({ title: 'Remove Video', message: 'Remove this video from the blog?' }).then(function (ok) {
                     if (!ok) return;
                     state.videoMedia.splice(index, 1);
                     renderSelectedMedia();
-                });
+                }).finally(function () { setBusy(false); });
             }
         });
 
@@ -753,14 +765,18 @@
             if (deleteBtn) {
                 var deleteId = deleteBtn.getAttribute('data-media-delete');
                 setBusy(true);
-                confirmAction({ title: 'Delete Media Item', message: 'Queue this media for removal? Files referenced by saved blogs are protected.' }).then(async function (ok) {
+                confirmAction({
+                    title: 'Delete Media Item?',
+                    message: 'Queue this media for removal? Files referenced by saved blogs are protected.',
+                    confirmLabel: 'Delete',
+                    onConfirm: function () { return BlogData.deleteMedia(deleteId); },
+                    successMessage: 'The media item has been queued for cleanup.'
+                }).then(function (ok) {
                     if (!ok) return;
-                    await BlogData.deleteMedia(deleteId);
                         renderMediaLibrary();
                         renderDashboard();
                         document.dispatchEvent(new CustomEvent('vtf-admin-data-updated'));
-                        setNotice('Media queued for cleanup.', 'success');
-                }).catch(function (error) { setNotice(error.message || 'Unable to queue media.', 'error'); })
+                }).catch(function () { console.error('[blog] Could not update the media list.'); setNotice('Unable to refresh the media list.', 'error'); })
                     .finally(function () { setBusy(false); });
                 return;
             }
@@ -794,6 +810,7 @@
             var id = byId('categoryEditId').value.trim();
             if (!name) return;
             setBusy(true);
+            window.VTFNotifications.setLoading(byId('saveCategoryBtn'), true);
             try {
             await BlogData.saveCategory({ id: id, name: name });
             byId('categoryNameInput').value = '';
@@ -803,7 +820,7 @@
             setNotice('Category saved.', 'success');
             document.dispatchEvent(new CustomEvent('vtf-admin-data-updated'));
             } catch (error) { setNotice(error.message || 'Unable to save category.', 'error'); }
-            finally { setBusy(false); }
+            finally { window.VTFNotifications.setLoading(byId('saveCategoryBtn'), false); setBusy(false); }
         });
 
         byId('categoryRows').addEventListener('click', function (event) {
@@ -822,14 +839,23 @@
             if (deleteBtn) {
                 var deleteId = deleteBtn.getAttribute('data-category-delete');
                 setBusy(true);
-                confirmAction({ title: 'Delete Category', message: 'Delete this category? Blogs in this category will become uncategorized.' }).then(async function (ok) {
+                confirmAction({
+                    title: 'Delete Category?',
+                    message: 'Delete this category? Blogs in this category will become uncategorized.',
+                    confirmLabel: 'Delete',
+                    onConfirm: function () { return BlogData.deleteCategory(deleteId); },
+                    successMessage: 'The category has been deleted successfully.'
+                }).then(async function (ok) {
                     if (!ok) return;
-                    await BlogData.deleteCategory(deleteId);
                     renderCategories();
-                    renderManageTable();
-                    setNotice('Category deleted.', 'success');
+                    try {
+                        await BlogData.refreshBlogs();
+                        renderManageTable();
+                    } catch (error) {
+                        setNotice('The category was deleted, but blogs could not be refreshed. Reload the page.', 'warning');
+                    }
                     document.dispatchEvent(new CustomEvent('vtf-admin-data-updated'));
-                }).catch(function (error) { setNotice(error.message || 'Unable to delete category.', 'error'); })
+                }).catch(function () { console.error('[blog] Could not update the category list.'); setNotice('Unable to refresh the category list.', 'error'); })
                     .finally(function () { setBusy(false); });
             }
         });

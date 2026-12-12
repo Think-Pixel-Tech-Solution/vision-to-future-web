@@ -17,7 +17,9 @@
         }
         var response = await fetch(base.replace(/\/$/, '') + '/api/homepage-stats' + (publicRead ? '?public=1' : ''), options);
         var result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Unable to load website statistics.');
+        if (!result || typeof result !== 'object' || result.success === false || result.error || !response.ok) throw new Error((result && result.error) || 'Unable to load website statistics.');
+        if (method === 'DELETE' && result.success !== true) throw new Error('The statistics service returned an invalid response.');
+        if (method !== 'DELETE' && !Array.isArray(result)) throw new Error('The statistics service returned an invalid response.');
         return result;
     }
     window.VTFHomepageStatsAPI = {

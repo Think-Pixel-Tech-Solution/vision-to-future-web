@@ -11,8 +11,8 @@
         var r = await fetch(base.replace(/\/$/, '') + path, Object.assign({ credentials:'include', cache:'no-store' }, options || {}));
         var data;
         try { data = await r.json(); } catch (error) { throw new Error('The blog service returned an invalid response.'); }
-        if (!r.ok) {
-            var error = new Error(data.error || 'Blog service is unavailable.');
+        if (!data || typeof data !== 'object' || data.success === false || data.error || !r.ok) {
+            var error = new Error((data && data.error) || 'Blog service is unavailable.');
             error.status = r.status;
             throw error;
         }
@@ -37,7 +37,16 @@
                     (m.role === 'image' && m.type !== 'image') || (m.role === 'video' && m.type !== 'video');
             }) || items.filter(function (m) { return m.role === 'featured'; }).length > 1 };
     }
-    function takeSnapshot(snapshot) { version = snapshot.version; posts = snapshot.posts.map(normalize); }
+    function takeSnapshot(snapshot) {
+        if (!snapshot || typeof snapshot.version !== 'string' || !Array.isArray(snapshot.posts)) throw new Error('The blog service returned an invalid response.');
+        version = snapshot.version;
+        posts = snapshot.posts.map(normalize);
+    }
+    function takeCategorySnapshot(snapshot) {
+        if (!snapshot || typeof snapshot.version !== 'string' || !Array.isArray(snapshot.categories)) throw new Error('The category service returned an invalid response.');
+        categories = snapshot.categories;
+        categoryVersion = snapshot.version;
+    }
     function asset(m) {
         return { id:m.id, name:m.file_name, dataUrl:m.public_url, type:m.content_type,
             kind:m.content_type.indexOf('video/') === 0 ? 'video' : 'image', size:m.file_size, createdAt:m.created_at };
@@ -76,7 +85,7 @@
             var result = await Promise.all([request('/api/blogs' + (admin ? '?admin=1' : '?public=1'), admin ? {} : { cache:'default' }),
                 request('/api/blog-categories' + (admin ? '?admin=1' : '?public=1'), admin ? {} : { cache:'default' }),
                 admin ? request('/api/blog-media') : Promise.resolve([])]);
-            if (admin) { takeSnapshot(result[0]); categories = result[1].categories; categoryVersion = result[1].version; }
+            if (admin) { takeSnapshot(result[0]); takeCategorySnapshot(result[1]); }
             else { posts = result[0].map(normalize); categories = result[1]; }
             media = result[2].map(asset);
         },
@@ -94,16 +103,20 @@
         },
         saveCategory:async function (p) {
             var snap = await write('/api/blog-categories',{action:p.id ? 'update' : 'create',id:p.id || null,name:p.name,version:categoryVersion});
-            categories = snap.categories; categoryVersion = snap.version;
+            takeCategorySnapshot(snap);
         },
         deleteCategory:async function (id) {
             var snap = await write('/api/blog-categories',{action:'delete',id:id,name:null,version:categoryVersion});
-            categories = snap.categories; categoryVersion = snap.version;
-            takeSnapshot(await request('/api/blogs?admin=1'));
+            takeCategorySnapshot(snap);
         },
+        refreshBlogs:async function () { takeSnapshot(await request('/api/blogs?admin=1')); },
         listMedia:function (kind) { return Promise.resolve(media.filter(function (m) { return !kind || m.kind === kind; })); },
         getMediaById:function (id) { return Promise.resolve(media.find(function (m) { return m.id === id; }) || null); },
-        deleteMedia:async function (id) { await write('/api/blog-media',{action:'delete',id:id}); media = media.filter(function (m) { return m.id !== id; }); },
+        deleteMedia:async function (id) {
+            var result = await write('/api/blog-media',{action:'delete',id:id});
+            if (result.queued !== true) throw new Error('The media service returned an invalid response.');
+            media = media.filter(function (m) { return m.id !== id; });
+        },
         addMediaFiles:async function (files, onUploaded) {
             var records = [];
             for (var file of Array.from(files)) {

@@ -14,7 +14,7 @@ test('public clients opt in while admin reads and writes bypass the cache', asyn
         calls.push({ url, options });
         const admin = url.includes('admin=1');
         const data = admin
-            ? url.includes('projects') ? { projects: [] } : { posts: [], categories: [] }
+            ? url.includes('projects') ? { projects: [] } : { version: 'v1', posts: [], categories: [] }
             : [];
         return { ok: true, json: async () => data };
     } });

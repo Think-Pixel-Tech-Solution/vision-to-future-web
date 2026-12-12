@@ -88,7 +88,8 @@
         if (window.VTFAdminUI && typeof window.VTFAdminUI.confirm === 'function') {
             return window.VTFAdminUI.confirm(options);
         }
-        return Promise.resolve(window.confirm((options && options.message) || 'Are you sure you want to continue?'));
+        console.error('[admin] Confirmation system is unavailable.');
+        return Promise.resolve(false);
     }
     function toDataURL(file) {
         return new Promise(function (resolve, reject) {
@@ -428,12 +429,13 @@
             if (deleteBtn) {
                 var removeIndex = Number(deleteBtn.getAttribute('data-team-delete'));
                 if (!Number.isNaN(removeIndex)) {
+                    setTeamBusy(true);
                     confirmAction({ title: 'Delete Team Member', message: 'Delete this team member from draft list?' }).then(function (ok) {
                         if (!ok) return;
                         teamState.splice(removeIndex, 1);
                         renderTeamRows();
                         setGlobalNotice('Team member removed in admin draft. Click "Save Team Changes".', 'info');
-                    });
+                    }).finally(function () { setTeamBusy(false); });
                 }
             }
         });
@@ -457,6 +459,7 @@
                 return;
             }
             setTeamBusy(true);
+            window.VTFNotifications.setLoading(saveAllBtn, true);
             byId('teamStatus').textContent = 'Saving team changes...';
             try {
                 for (var i = 0; i < teamState.length; i++) {
@@ -479,9 +482,12 @@
                 applyTeamSnapshot(await window.VTFTeamAPI.save(payload, teamVersion));
                 document.dispatchEvent(new CustomEvent('vtf-admin-data-updated'));
                 byId('teamStatus').textContent = 'Team changes saved successfully.';
+                notify('Team changes saved successfully.', 'success');
             } catch (error) {
-                byId('teamStatus').textContent = 'Unable to save team changes. ' + error.message;
-            } finally { setTeamBusy(false); }
+                console.error('[team] Save failed.');
+                byId('teamStatus').textContent = 'Unable to save team changes. Please try again.';
+                notify('Unable to save team changes.', 'error');
+            } finally { window.VTFNotifications.setLoading(saveAllBtn, false); setTeamBusy(false); }
         });
 
         resetBtn.addEventListener('click', async function () {
@@ -657,22 +663,35 @@
             }
             lock(true);
             try {
-                if (deleting && !await confirmAction({ title: 'Delete Pricing Package', message: 'Delete this pricing package?' })) return;
+                if (deleting && !await confirmAction({
+                    title: 'Delete Pricing Package?',
+                    message: 'Delete this pricing package? This action cannot be undone.',
+                    confirmLabel: 'Delete',
+                    onConfirm: function () { return window.VTFPricingAPI.remove(id); },
+                    successMessage: 'The pricing package has been deleted successfully.'
+                })) return;
                 status(deleting ? 'Deleting package...' : 'Saving package...');
-                if (deleting) await window.VTFPricingAPI.remove(id);
-                else if (existing) await window.VTFPricingAPI.update(id, { name: name, price: price, specs: specs });
-                else await window.VTFPricingAPI.create({ id: id, name: name, price: price, specs: specs });
+                if (!deleting) {
+                    window.VTFNotifications.setLoading(button, true);
+                    if (existing) await window.VTFPricingAPI.update(id, { name: name, price: price, specs: specs });
+                    else await window.VTFPricingAPI.create({ id: id, name: name, price: price, specs: specs });
+                    notify('Pricing package saved successfully.', 'success');
+                }
                 try {
                     await reload(id);
                     status(deleting ? 'Pricing package deleted.' : 'Pricing package saved.');
                 } catch (error) {
                     status('The change was saved, but the list could not be refreshed. Select Retry.');
+                    notify('The change was saved, but the list could not be refreshed. Select Retry.', 'warning');
                     pendingRefresh = id;
                     form.insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-outline-custom" data-pricing-retry>Retry</button>');
                 }
             } catch (error) {
-                status('Unable to save pricing changes. ' + error.message);
+                console.error('[pricing] Save failed.');
+                status('Unable to save pricing changes. Please try again.');
+                notify('Unable to save pricing changes.', 'error');
             } finally {
+                window.VTFNotifications.setLoading(button, false);
                 if (pendingRefresh) {
                     form.querySelector('[data-pricing-retry]').disabled = false;
                     busy = false;
@@ -737,15 +756,20 @@
                 return;
             }
             setBusy(true);
+            window.VTFNotifications.setLoading(saveBtn, true);
             notice.textContent = 'Saving website statistics...';
             try {
                 var saved = await window.VTFHomepageStatsAPI.save(next);
                 fillHeroStatsForm(saved);
                 notice.textContent = 'Website statistics saved successfully.';
+                notify('Website statistics saved successfully.', 'success');
                 if (window.VTFAdminUI && typeof window.VTFAdminUI.logActivity === 'function') window.VTFAdminUI.logActivity('Website content updated', 'Homepage hero stats saved');
             } catch (error) {
-                notice.textContent = 'Unable to save statistics. ' + error.message;
+                console.error('[statistics] Save failed.');
+                notice.textContent = 'Unable to save statistics. Please try again.';
+                notify('Unable to save statistics.', 'error');
             } finally {
+                window.VTFNotifications.setLoading(saveBtn, false);
                 setBusy(false);
             }
         });
@@ -759,13 +783,20 @@
             }
             setBusy(true);
             try {
-                if (!await confirmAction({ title: 'Clear Hero Stats', message: 'Clear all homepage statistics for everyone?' })) return;
+                if (!await confirmAction({
+                    title: 'Clear Hero Stats?',
+                    message: 'Clear all homepage statistics for everyone?',
+                    confirmLabel: 'Clear',
+                    onConfirm: function () { return window.VTFHomepageStatsAPI.clear(); },
+                    successMessage: 'Website statistics cleared.'
+                })) return;
                 notice.textContent = 'Clearing website statistics...';
-                await window.VTFHomepageStatsAPI.clear();
                 fillHeroStatsForm([]);
                 notice.textContent = 'Website statistics cleared.';
             } catch (error) {
-                notice.textContent = 'Unable to clear statistics. ' + error.message;
+                console.error('[statistics] Could not update the form.');
+                notice.textContent = 'Unable to update statistics. Please try again.';
+                notify('Unable to update statistics.', 'error');
             } finally { setBusy(false); }
         });
         load();
@@ -983,6 +1014,7 @@
                 return;
             }
             setProjectsBusy(true);
+            window.VTFNotifications.setLoading(saveAllBtn, true);
             byId('projectsStatus').textContent = 'Saving project changes...';
             try {
                 var payload = [];
@@ -1022,9 +1054,12 @@
                 renderProjectList();
                 document.dispatchEvent(new CustomEvent('vtf-admin-data-updated'));
                 byId('projectsStatus').textContent = 'Project changes saved successfully.';
+                notify('Project changes saved successfully.', 'success');
             } catch (error) {
-                byId('projectsStatus').textContent = 'Unable to save project changes. ' + error.message;
-            } finally { setProjectsBusy(false); }
+                console.error('[projects] Save failed.');
+                byId('projectsStatus').textContent = 'Unable to save project changes. Please try again.';
+                notify('Unable to save project changes.', 'error');
+            } finally { window.VTFNotifications.setLoading(saveAllBtn, false); setProjectsBusy(false); }
         });
 
         resetBtn.addEventListener('click', async function () {

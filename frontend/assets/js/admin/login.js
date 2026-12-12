@@ -69,7 +69,7 @@
         var signedIn = false;
         try {
             var result = await window.VTFAdminAuth.login(username, password.value);
-            if (result.status === 200 && result.data.authenticated) {
+            if (result.status === 200 && result.data.authenticated === true && result.data.success !== false && !result.data.error) {
                 signedIn = true;
                 try {
                     if (remember.checked) localStorage.setItem(rememberKey, username);
@@ -79,16 +79,20 @@
                 }
                 password.value = '';
                 buttonLabel.textContent = 'Opening dashboard...';
+                try { sessionStorage.setItem('vtf_login_success', '1'); }
+                catch (error) { window.VTFNotifications.showSuccess('Signed In!', 'You have signed in successfully.'); }
                 window.location.replace('index.html');
                 return;
             }
             notice.textContent = result.data.error || 'Unable to sign in. Please try again.';
+            window.VTFNotifications.showError('Sign In Failed', 'Unable to sign in. Please check your details and try again.');
             if (result.status === 401) {
                 usernameInput.setAttribute('aria-invalid', 'true');
                 password.setAttribute('aria-invalid', 'true');
             }
         } catch (error) {
             notice.textContent = 'Unable to reach the authentication service. Please try again.';
+            window.VTFNotifications.showError('Sign In Failed', 'Unable to reach the authentication service. Please try again.');
         } finally {
             password.value = '';
             password.type = 'password';

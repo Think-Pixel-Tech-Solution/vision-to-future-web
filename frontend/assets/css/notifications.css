@@ -1,0 +1,73 @@
+.vtf-notifications {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: min(390px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    z-index: 11000;
+    pointer-events: none;
+}
+.vtf-notification {
+    --vtf-color: #3474c3;
+    position: relative;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 18px 16px 21px;
+    border: 1px solid #e4e9ef;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 35px rgba(20, 33, 48, .18);
+    pointer-events: auto;
+    animation: vtf-notice-in .22s ease both;
+    overflow: hidden;
+}
+.vtf-notification--success { --vtf-color: #198754; }
+.vtf-notification--error { --vtf-color: #c93838; }
+.vtf-notification--warning { --vtf-color: #a7650a; }
+.vtf-notification.is-leaving { animation: vtf-notice-out .22s ease both; }
+.vtf-notification__icon {
+    flex: 0 0 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--vtf-color) 12%, white);
+    color: var(--vtf-color);
+    display: grid;
+    place-items: center;
+    font: 700 22px/1 sans-serif;
+}
+.vtf-notification__icon svg { width: 23px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.vtf-notification--success svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: vtf-check .45s .15s ease forwards; }
+.vtf-notification--error svg { animation: vtf-error .3s ease; }
+.vtf-notification__content { flex: 1; min-width: 0; }
+.vtf-notification__content strong { display: block; color: #172235; font: 700 16px/1.3 sans-serif; }
+.vtf-notification__content p { margin: 5px 0 0; color: #526170; font: 14px/1.45 sans-serif; overflow-wrap: anywhere; }
+.vtf-notification__close { border: 0; background: transparent; color: #687889; cursor: pointer; font: 24px/1 sans-serif; padding: 0 3px; }
+.vtf-notification__progress { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--vtf-color); transform-origin: left; animation: vtf-progress linear forwards; }
+.vtf-confirm-overlay { position: fixed; inset: 0; z-index: 10900; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 35, .58); backdrop-filter: blur(4px); }
+.vtf-confirm { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 28px; border-radius: 16px; background: #fff; box-shadow: 0 24px 70px rgba(0, 0, 0, .28); animation: vtf-modal-in .2s ease both; }
+.vtf-confirm__icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 16px; border-radius: 50%; background: #e7effb; color: #24599c; font: 700 28px/1 sans-serif; }
+.vtf-confirm.is-destructive .vtf-confirm__icon { background: #fceaea; color: #c93838; }
+.vtf-confirm h2 { margin: 0 0 10px; color: #172235; font: 700 22px/1.25 sans-serif; }
+.vtf-confirm p { margin: 0; color: #526170; font: 15px/1.5 sans-serif; }
+.vtf-confirm__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.vtf-confirm__actions button { min-height: 44px; padding: 10px 20px; border: 1px solid #cbd4df; border-radius: 8px; background: #fff; color: #27394b; font: 700 14px/1.2 sans-serif; cursor: pointer; }
+.vtf-confirm__actions .vtf-confirm__ok { color: #fff; border-color: #24599c; background: #24599c; }
+.vtf-confirm.is-destructive .vtf-confirm__ok { background: #c93838; border-color: #c93838; }
+.vtf-confirm__actions button:disabled { opacity: .65; cursor: wait; }
+.vtf-confirm[aria-busy="true"] .vtf-confirm__ok::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 8px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; vertical-align: -2px; animation: vtf-spin .7s linear infinite; }
+.vtf-action-loading::after { content: ''; display: inline-block; width: 14px; height: 14px; margin-left: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -2px; animation: vtf-spin .7s linear infinite; }
+.vtf-confirm button:focus-visible, .vtf-notification button:focus-visible { outline: 3px solid #2e73c4; outline-offset: 3px; }
+@keyframes vtf-notice-in { from { opacity: 0; transform: translateX(25px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes vtf-notice-out { to { opacity: 0; transform: translateX(25px); } }
+@keyframes vtf-progress { to { transform: scaleX(0); } }
+@keyframes vtf-check { to { stroke-dashoffset: 0; } }
+@keyframes vtf-error { 50% { transform: scale(.8); } }
+@keyframes vtf-modal-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes vtf-spin { to { transform: rotate(360deg); } }
+@media (max-width: 480px) { .vtf-notifications { top: 8px; right: 8px; width: calc(100vw - 16px); } .vtf-confirm { padding: 22px; } .vtf-confirm__actions button { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .vtf-notification, .vtf-confirm, .vtf-notification__icon svg, .vtf-notification__icon svg path { animation-duration: .001ms !important; animation-delay: 0s !important; } .vtf-notification__progress, .vtf-action-loading::after, .vtf-confirm[aria-busy="true"] .vtf-confirm__ok::before { animation: none; } }

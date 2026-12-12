@@ -6,13 +6,6 @@
     'use strict';
 
     var ACTIVITY_KEY = 'vtf_admin_activity_v1';
-    var toastRoot = null;
-    var confirmModalEl = null;
-    var confirmTitleEl = null;
-    var confirmMessageEl = null;
-    var confirmOkBtn = null;
-    var confirmInstance = null;
-    var confirmResolver = null;
     var cropModalEl = null;
     var cropModalTitleEl = null;
     var cropCanvasEl = null;
@@ -33,124 +26,13 @@
             .replace(/'/g, '&#39;');
     }
 
-    function ensureToastRoot() {
-        if (toastRoot && document.body.contains(toastRoot)) return toastRoot;
-        toastRoot = byId('adminToastRoot');
-        if (!toastRoot) {
-            toastRoot = document.createElement('div');
-            toastRoot.id = 'adminToastRoot';
-            toastRoot.className = 'admin-toast-root';
-            toastRoot.setAttribute('aria-live', 'polite');
-            toastRoot.setAttribute('aria-atomic', 'false');
-            document.body.appendChild(toastRoot);
-        }
-        return toastRoot;
-    }
-
     function notify(message, type) {
-        var root = ensureToastRoot();
-        var kind = (type === 'success' || type === 'error' || type === 'warning') ? type : 'info';
-        var icon = kind === 'success' ? 'fa-check-circle' :
-            (kind === 'error' ? 'fa-times-circle' : (kind === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'));
-
-        var toast = document.createElement('div');
-        toast.className = 'admin-toast is-' + kind;
-        toast.innerHTML = '' +
-            '<div class="admin-toast-icon"><i class="fa ' + icon + '" aria-hidden="true"></i></div>' +
-            '<div class="admin-toast-body">' +
-            '  <p>' + escapeHTML(message || '') + '</p>' +
-            '  <span class="admin-toast-progress"><em></em></span>' +
-            '</div>' +
-            '<button type="button" class="admin-toast-close" aria-label="Close notification"><i class="fa fa-times"></i></button>';
-
-        var timeoutId = window.setTimeout(function () { dismissToast(toast); }, 3000);
-        var closeBtn = toast.querySelector('.admin-toast-close');
-        if (closeBtn) {
-            closeBtn.addEventListener('click', function () {
-                window.clearTimeout(timeoutId);
-                dismissToast(toast);
-            });
-        }
-        root.appendChild(toast);
-        window.requestAnimationFrame(function () {
-            toast.classList.add('is-visible');
-        });
-    }
-
-    function dismissToast(toast) {
-        if (!toast || !toast.parentNode) return;
-        toast.classList.remove('is-visible');
-        toast.classList.add('is-hiding');
-        window.setTimeout(function () {
-            if (toast.parentNode) toast.parentNode.removeChild(toast);
-        }, 220);
-    }
-
-    function ensureConfirmModal() {
-        if (confirmModalEl) return;
-        confirmModalEl = document.createElement('div');
-        confirmModalEl.className = 'modal fade';
-        confirmModalEl.id = 'adminConfirmModal';
-        confirmModalEl.tabIndex = -1;
-        confirmModalEl.setAttribute('aria-labelledby', 'adminConfirmModalTitle');
-        confirmModalEl.setAttribute('aria-hidden', 'true');
-        confirmModalEl.innerHTML = '' +
-            '<div class="modal-dialog modal-dialog-centered">' +
-            '  <div class="modal-content">' +
-            '    <div class="modal-header">' +
-            '      <h3 class="modal-title" id="adminConfirmModalTitle">Confirm Action</h3>' +
-            '      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>' +
-            '    </div>' +
-            '    <div class="modal-body">' +
-            '      <p id="adminConfirmModalMessage" class="mb-0">Are you sure you want to continue?</p>' +
-            '    </div>' +
-            '    <div class="modal-footer">' +
-            '      <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button>' +
-            '      <button type="button" class="btn btn-danger" id="adminConfirmModalOk">Confirm</button>' +
-            '    </div>' +
-            '  </div>' +
-            '</div>';
-        document.body.appendChild(confirmModalEl);
-
-        confirmTitleEl = byId('adminConfirmModalTitle');
-        confirmMessageEl = byId('adminConfirmModalMessage');
-        confirmOkBtn = byId('adminConfirmModalOk');
-
-        if (window.bootstrap && window.bootstrap.Modal) {
-            confirmInstance = new window.bootstrap.Modal(confirmModalEl, { backdrop: 'static' });
-        }
-
-        confirmModalEl.addEventListener('hidden.bs.modal', function () {
-            if (confirmResolver) {
-                var resolver = confirmResolver;
-                confirmResolver = null;
-                resolver(false);
-            }
-        });
-        if (confirmOkBtn) {
-            confirmOkBtn.addEventListener('click', function () {
-                if (confirmResolver) {
-                    var resolver = confirmResolver;
-                    confirmResolver = null;
-                    resolver(true);
-                }
-                if (confirmInstance) confirmInstance.hide();
-            });
-        }
-    }
-
-    function confirmAction(options) {
-        var opts = options || {};
-        if (!window.bootstrap || !window.bootstrap.Modal) {
-            return Promise.resolve(window.confirm(opts.message || 'Are you sure you want to continue?'));
-        }
-        ensureConfirmModal();
-        if (confirmTitleEl) confirmTitleEl.textContent = opts.title || 'Confirm Action';
-        if (confirmMessageEl) confirmMessageEl.textContent = opts.message || 'Are you sure you want to continue?';
-        return new Promise(function (resolve) {
-            confirmResolver = resolve;
-            confirmInstance.show();
-        });
+        if (!message) return;
+        var manager = window.VTFNotifications;
+        if (type === 'error') manager.showError('Something Went Wrong!', 'Your request could not be completed. Please try again.');
+        else if (type === 'success') manager.showSuccess('Success', message);
+        else if (type === 'warning') manager.showWarning('Please Check', message);
+        else manager.showInfo('Information', message);
     }
 
     function toDataURL(file) {
@@ -587,7 +469,7 @@
 
     window.VTFAdminUI = {
         notify: notify,
-        confirm: confirmAction,
+        confirm: function (options) { return window.VTFNotifications.showConfirm(options); },
         attachSingleImageUpload: attachSingleImageUpload,
         openCropEditor: openCropEditor,
         optimizeImageDataUrl: optimizeImageDataUrl,

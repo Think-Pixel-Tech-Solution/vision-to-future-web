@@ -178,6 +178,12 @@ test('premium login preserves real authentication, retry, sessions and responsiv
     await navigate('/admin/index.html');
     await waitFor("!document.getElementById('adminDashboard').hidden");
     await evaluate("document.getElementById('adminLogout').click()");
+    await waitFor("!!document.querySelector('.vtf-confirm')");
+    await evaluate("document.querySelector('.vtf-confirm__cancel').click()");
+    assert.equal(await evaluate("location.pathname"), '/admin/index.html');
+    await evaluate("document.getElementById('adminLogout').click()");
+    await waitFor("!!document.querySelector('.vtf-confirm')");
+    await evaluate("document.querySelector('.vtf-confirm__ok').click()");
     await waitFor("location.pathname==='/admin/login.html' && document.readyState==='complete'");
     assert.equal(records.size,0);
     assert.equal(await evaluate("document.getElementById('adminUsername').value"),'qa-admin');

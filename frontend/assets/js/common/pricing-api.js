@@ -18,7 +18,9 @@
         }
         var response = await fetch(base.replace(/\/$/, '') + '/api/pricing-packages' + (id ? '/' + encodeURIComponent(id) : '') + (publicRead ? '?public=1' : ''), options);
         var result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Unable to load pricing packages.');
+        if (!result || typeof result !== 'object' || result.success === false || result.error || !response.ok) throw new Error((result && result.error) || 'Unable to load pricing packages.');
+        if (method === 'DELETE' && result.success !== true) throw new Error('The pricing service returned an invalid response.');
+        if ((method === 'POST' || method === 'PUT') && (!result.id || result.id !== (id || body.id))) throw new Error('The pricing service returned an invalid response.');
         return result;
     }
     window.VTFPricingAPI = {

@@ -2,15 +2,16 @@
     'use strict';
     var scripts = [
         '../assets/js/common/bootstrap.bundle.min.js',
-        '../assets/js/common/pricing-api.js?v=2',
-        '../assets/js/common/homepage-stats-api.js?v=1',
-        '../assets/js/common/team-api.js?v=2',
-        '../assets/js/common/projects-api.js?v=2',
-        '../assets/js/admin/admin-ui-kit.js?v=3',
+        '../assets/js/common/pricing-api.js?v=3',
+        '../assets/js/common/homepage-stats-api.js?v=2',
+        '../assets/js/common/team-api.js?v=3',
+        '../assets/js/common/projects-api.js?v=3',
+        '../assets/js/common/notifications.js?v=1',
+        '../assets/js/admin/admin-ui-kit.js?v=4',
         '../assets/js/blog/blog-data.js?v=2',
-        '../assets/js/blog/blog-api-data.js?v=2',
-        '../assets/js/blog/blog-admin.js?v=3',
-        '../assets/js/admin/admin-unified.js?v=8',
+        '../assets/js/blog/blog-api-data.js?v=3',
+        '../assets/js/blog/blog-admin.js?v=4',
+        '../assets/js/admin/admin-unified.js?v=9',
         '../assets/js/admin/admin-shell.js?v=4',
         '../assets/js/admin/admin-overview.js?v=1'
     ];
@@ -78,6 +79,12 @@
             document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
             document.getElementById('adminAuthStatus').hidden = true;
             document.getElementById('adminDashboard').hidden = false;
+            try {
+                if (sessionStorage.getItem('vtf_login_success') === '1') {
+                    sessionStorage.removeItem('vtf_login_success');
+                    window.VTFNotifications.showSuccess('Signed In!', 'You have signed in successfully.');
+                }
+            } catch (error) { console.warn('[auth] Sign-in notification could not be restored.'); }
             runCleanup(false);
         } catch (error) {
             var status = document.getElementById('adminAuthStatus');
@@ -88,16 +95,21 @@
 
     document.getElementById('adminLogout').addEventListener('click', async function () {
         var button = this;
+        if (button.disabled) return;
         button.disabled = true;
         try {
-            var result = await window.VTFAdminAuth.logout();
-            if (result.status !== 200) throw new Error(result.data.error || 'Logout failed.');
-            window.location.replace('login.html');
-        } catch (error) {
-            document.getElementById('adminNotice').textContent =
-                error.message || 'Unable to reach the authentication service.';
-            button.disabled = false;
-        }
+            var confirmed = await window.VTFNotifications.showConfirm({
+                title: 'Sign Out?',
+                message: 'Are you sure you want to sign out?',
+                confirmLabel: 'Sign Out',
+                onConfirm: async function () {
+                    var result = await window.VTFAdminAuth.logout();
+                    if (result.status !== 200 || !result.data || result.data.authenticated !== false) throw new Error('Logout failed.');
+                },
+                errorMessage: 'Unable to sign out. Please try again.'
+            });
+            if (confirmed) window.location.replace('login.html');
+        } finally { button.disabled = false; }
     });
 
     var cleanupButton = document.getElementById('retryMediaCleanupBtn');

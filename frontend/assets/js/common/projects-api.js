@@ -8,7 +8,7 @@
         var response = await fetch(base.replace(/\/$/, '') + path, Object.assign({ credentials: 'include', cache: 'no-store' }, options || {}));
         var data;
         try { data = await response.json(); } catch (error) { throw new Error('The project service returned an invalid response.'); }
-        if (!response.ok) throw new Error(data.error || 'Project service unavailable.');
+        if (!data || typeof data !== 'object' || data.success === false || data.error || !response.ok) throw new Error((data && data.error) || 'Project service unavailable.');
         return data;
     }
     function normalize(p) {

@@ -20,7 +20,8 @@
     }
     function confirmAction(options) {
         if (window.VTFAdminUI && typeof window.VTFAdminUI.confirm === 'function') return window.VTFAdminUI.confirm(options);
-        return Promise.resolve(window.confirm((options && options.message) || 'Are you sure?'));
+        console.error('[admin] Confirmation system is unavailable.');
+        return Promise.resolve(false);
     }
 
     function parseJSON(raw, fallback) {

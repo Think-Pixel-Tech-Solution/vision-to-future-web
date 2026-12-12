@@ -13,7 +13,7 @@
         try { result = await response.json(); } catch (error) {
             throw new Error('The team service returned an invalid response.');
         }
-        if (!response.ok) throw new Error(result.error || 'Team service is unavailable.');
+        if (!result || typeof result !== 'object' || result.success === false || result.error || !response.ok) throw new Error((result && result.error) || 'Team service is unavailable.');
         return result;
     }
 
