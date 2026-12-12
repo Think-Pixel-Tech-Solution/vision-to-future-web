@@ -2277,7 +2277,7 @@ body:not(.admin-page) .btn-primary-custom:focus-visible,
     opacity: .12;
 }
 @supports (background-image: image-set(url("x.webp") type("image/webp"))) {
-    .footer-bg { background-image: image-set(url("../../assets/images/footer-bg.optimized.webp") type("image/webp") 1x, url("../../assets/images/footer-bg.png") type("image/png") 1x); }
+    .footer-bg { background-image: image-set(url("../../assets/images/footer-bg.optimized.webp?v=2") type("image/webp") 1x, url("../../assets/images/footer-bg.png") type("image/png") 1x); }
 }
 .footer-main { position: relative; z-index: 2; padding: 70px 0 50px; }
 
@@ -4096,85 +4096,7 @@ html[data-admin-theme="dark"] .admin-crop-canvas {
     border-color: #1049a5;
 }
 
-.admin-toast-root {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    width: min(360px, calc(100vw - 24px));
-    display: grid;
-    gap: 10px;
-    z-index: 2100;
-    pointer-events: none;
-}
-.admin-toast {
-    border-radius: 12px;
-    border: 1px solid #d6e1f3;
-    background: #fff;
-    box-shadow: 0 12px 30px rgba(22, 42, 75, .16);
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: start;
-    gap: 10px;
-    padding: 12px;
-    transform: translateX(16px);
-    opacity: 0;
-    transition: transform .24s ease, opacity .24s ease;
-    pointer-events: auto;
-}
-.admin-toast.is-visible {
-    transform: translateX(0);
-    opacity: 1;
-}
-.admin-toast-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    margin-top: 2px;
-}
-.admin-toast.is-success .admin-toast-icon { background: #1b9256; }
-.admin-toast.is-error .admin-toast-icon { background: #c94848; }
-.admin-toast.is-warning .admin-toast-icon { background: #d08422; }
-.admin-toast.is-info .admin-toast-icon { background: #2f67cb; }
-.admin-toast-body p {
-    margin: 0;
-    color: #183863;
-    font-size: 13px;
-    font-weight: 500;
-}
-.admin-toast-progress {
-    margin-top: 8px;
-    display: block;
-    height: 3px;
-    background: #e7edf7;
-    border-radius: 999px;
-    overflow: hidden;
-}
-.admin-toast-progress em {
-    display: block;
-    height: 100%;
-    width: 100%;
-    background: #7f9acb;
-    transform-origin: left center;
-    animation: adminToastProgress 3s linear forwards;
-}
-.admin-toast-close {
-    border: 0;
-    background: transparent;
-    color: #7a8ea8;
-    padding: 2px;
-    line-height: 1;
-}
-@keyframes adminToastProgress {
-    from { transform: scaleX(1); }
-    to { transform: scaleX(0); }
-}
-
 @media (max-width: 991.98px) {
-    .admin-toast-root { left: 12px; right: 12px; width: auto; }
     .admin-upload-dropzone {
         grid-template-columns: 1fr;
         text-align: center;

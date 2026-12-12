@@ -21,10 +21,7 @@
             return request();
         }
     };
-    start('blogs', function () { return window.VTFBlogData.load(false); });
     var stats = start('stats', function () { return window.VTFHomepageStatsAPI.list(true); });
-    start('projects', function () { return window.VTFProjectsAPI.list(); });
-    start('pricing', function () { return window.VTFPricingAPI.list(true); });
 
     var loader = document.getElementById('logoLoader');
     if (!loader) return;

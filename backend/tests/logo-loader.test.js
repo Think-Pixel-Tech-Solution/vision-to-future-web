@@ -59,16 +59,15 @@ function setup() {
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-test('initial requests run together and the logo stays visible for two seconds', async () => {
+test('only hero statistics preload and the logo stays visible for two seconds', async () => {
     const run = setup();
     await flush();
-    assert.equal(run.image.src, 'assets/images/header-banner.720.webp?v=2');
-    assert.deepEqual(run.calls, ['blogs', 'stats', 'projects', 'pricing']);
-    const reused = run.window.VTFHomepageInitialData.take('projects', () => { throw new Error('duplicate'); });
-    run.pending.projects.resolve(['project']);
-    run.pending.stats.resolve([]);
+    assert.equal(run.image.src, 'assets/images/header-banner.720.webp?v=4');
+    assert.deepEqual(run.calls, ['stats']);
+    const reused = run.window.VTFHomepageInitialData.take('stats', () => { throw new Error('duplicate'); });
+    run.pending.stats.resolve(['stat']);
     await flush();
-    assert.deepEqual(await reused, ['project']);
+    assert.deepEqual(await reused, ['stat']);
     run.advance(1999);
     assert.equal(run.classes.has('is-hidden'), false);
     run.advance(1);
@@ -83,11 +82,21 @@ test('failed statistics settle independently and slow statistics have a maximum 
     await flush();
     failed.advance(2000);
     assert.equal(failed.classes.has('is-hidden'), true);
-    assert.deepEqual(failed.calls, ['blogs', 'stats', 'projects', 'pricing']);
+    assert.deepEqual(failed.calls, ['stats']);
     const slow = setup();
     await flush();
     slow.advance(6499);
     assert.equal(slow.classes.has('is-hidden'), false);
     slow.advance(1);
     assert.equal(slow.classes.has('is-hidden'), true);
+});
+
+test('below-fold data is requested only when its consumer starts', async () => {
+    const run = setup();
+    await flush();
+    assert.deepEqual(run.calls, ['stats']);
+    const projects = run.window.VTFHomepageInitialData.take('projects', () => run.window.VTFProjectsAPI.list());
+    assert.deepEqual(run.calls, ['stats', 'projects']);
+    run.pending.projects.resolve(['project']);
+    assert.deepEqual(await projects, ['project']);
 });
