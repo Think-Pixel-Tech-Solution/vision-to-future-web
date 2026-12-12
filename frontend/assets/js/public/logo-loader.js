@@ -53,7 +53,7 @@
     var animationReady = false;
     var timeout = window.setTimeout(hide, 6500);
     var animationTimer = window.setTimeout(function () { animationReady = true; checkReady(); }, 2000);
-    function hide() {
+    function hide(event) {
         if (closed) return;
         closed = true;
         window.clearTimeout(timeout);
@@ -64,6 +64,7 @@
         window.removeEventListener('pagehide', hide);
         loader.classList.add('is-hidden');
         loader.setAttribute('aria-hidden', 'true');
+        if (!event || event.type !== 'pagehide') document.dispatchEvent(new Event('vtf:page-ready'));
         window.setTimeout(function () { loader.remove(); }, 300);
     }
     function checkReady() {

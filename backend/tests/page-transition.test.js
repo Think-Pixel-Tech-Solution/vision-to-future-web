@@ -17,7 +17,7 @@ test('public pages use a single CSS transition and only the homepage has a logo 
         'blog-details.html', 'contact.html', 'pricing.html']) {
         const html = read(page);
         assert.match(html, /page-transition\.css\?v=3/, page);
-        assert.match(html, page === 'about.html' ? /motion\.js\?v=2/ : /motion\.js\?v=1/, page);
+        assert.match(html, /motion\.js\?v=3/, page);
         assert.doesNotMatch(html, /sitePreloader|intro-armed/, page);
         if (page === 'index.html') assert.match(html, /id="logoLoader"/);
         else assert.doesNotMatch(html, /id="logoLoader"/, page);
@@ -40,7 +40,8 @@ test('public navigation remains visible across pages, history and refresh', { ti
     try { await fsp.access(edge); } catch { t.skip('Microsoft Edge is not available'); return; }
     const apiRequests = [];
     let delayedAbout = false, aboutResponded = false, delayApis = false, slowStatsResponded = false, pricingFails = false;
-    let teamDelay = 0, teamFails = false, teamCalls = 0, teamResponses = 0;
+    let teamDelay = 0, teamFails = false, teamCalls = 0, teamResponses = 0, teamCount = 4;
+    let projectDelay = 0, projectResponded = false;
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url, 'http://localhost');
         if (url.pathname.startsWith('/api/')) {
@@ -52,7 +53,9 @@ test('public navigation remains visible across pages, history and refresh', { ti
                     teamResponses++;
                     if (shouldFail) res.writeHead(503, { 'content-type': 'application/json' }).end('{"error":"offline"}');
                     else res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([
-                        { name: 'Director', role: 'Director', director: true, image: 'assets/images/about/about.jpg' }
+                        { name: 'Director', role: 'Director', director: true, image: 'assets/images/about/about.jpg' },
+                        ...Array.from({ length: teamCount }, (_, i) => ({ name: 'Engineer ' + i, role: 'Engineer',
+                            director: false, image: 'assets/images/about/about.jpg' }))
                     ]));
                 };
                 if (teamDelay) setTimeout(respond, teamDelay);
@@ -65,6 +68,13 @@ test('public navigation remains visible across pages, history and refresh', { ti
             }
             const result = url.pathname === '/api/pricing-packages'
                 ? [{ id: 'basic', name: 'Basic', price: 2500, specs: ['Concrete work'] }] : [];
+            if (url.pathname === '/api/projects' && projectDelay) {
+                setTimeout(() => {
+                    projectResponded = true;
+                    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(result));
+                }, projectDelay);
+                return;
+            }
             if (delayApis) {
                 setTimeout(() => {
                     if (url.pathname === '/api/homepage-stats') slowStatsResponded = true;
@@ -154,6 +164,7 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await send('Page.addScriptToEvaluateOnNewDocument', { source: `
             if (location.origin === ${JSON.stringify(base)}) sessionStorage.setItem('vtf_project_enquiry_seen_v1', '1');
             window.directorReveals = [];
+            window.teamReveals = [];
             const originalAnimate = Element.prototype.animate;
             Element.prototype.animate = function (frames, options) {
                 if (this.id === 'aboutLeadImage') {
@@ -163,6 +174,11 @@ test('public navigation remains visible across pages, history and refresh', { ti
                         ready: this.complete && this.naturalWidth > 0,
                         loaderHidden: !loader || loader.classList.contains('is-hidden'),
                         visible: rect.bottom > 0 && rect.top < innerHeight });
+                }
+                if (this.classList.contains('team-card')) {
+                    window.teamReveals.push({ direction: frames[0].transform, duration: options.duration,
+                        delay: options.delay, start: performance.now() + options.delay,
+                        ready: this.querySelector('img').naturalWidth > 0 });
                 }
                 return originalAnimate.call(this, frames, options);
             };
@@ -302,6 +318,31 @@ test('public navigation remains visible across pages, history and refresh', { ti
             assert.equal(after.scrollX, 0, 'page does not scroll horizontally at ' + width + ': ' + JSON.stringify(after));
         };
         await checkDirectorReveal(1280);
+        for (let i = 0; i < 4; i++) {
+            await evaluate("document.querySelectorAll('#team-profiles .team-card')[" + i + "].scrollIntoView({block:'center', behavior:'instant'})");
+            await waitFor('window.teamReveals.length >= ' + (i + 1));
+        }
+        const teamReveals = await evaluate('window.teamReveals');
+        assert.deepEqual(teamReveals.map(item => item.direction),
+            ['translateX(-50px)', 'translateX(50px)', 'translateX(-50px)', 'translateX(50px)']);
+        assert.ok(teamReveals.every(item => item.duration === 650 && item.ready), 'whole team cards wait for images');
+        assert.ok(teamReveals.slice(1).every((item, index) => item.start - teamReveals[index].start >= 175),
+            'team cards start at least 175ms apart');
+        for (const count of [1, 2, 3]) {
+            teamCount = count;
+            await evaluate("sessionStorage.removeItem('vtf_public_team_v1')");
+            await send('Page.reload');
+            await waitFor("document.querySelectorAll('#team-profiles .team-card').length === " + count);
+            await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
+            for (let i = 0; i < count; i++) {
+                await evaluate("document.querySelectorAll('#team-profiles .team-card')[" + i + "].scrollIntoView({block:'center', behavior:'instant'})");
+                await waitFor('window.teamReveals.length >= ' + (i + 1));
+            }
+            assert.deepEqual(await evaluate('window.teamReveals.map(item => item.direction)'),
+                Array.from({ length: count }, (_, i) => i % 2 ? 'translateX(50px)' : 'translateX(-50px)'));
+        }
+        teamCount = 4;
+        await evaluate("sessionStorage.removeItem('vtf_public_team_v1')");
         delayedAbout = false;
         await evaluate("document.querySelector('#mainMenu a[href=\"index.html\"]').click()");
         await ready('index.html');
@@ -329,8 +370,10 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await send('Page.reload');
         await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
         await evaluate("document.querySelector('#aboutLeadImage').scrollIntoView({block: 'center'})");
+        await evaluate("document.querySelector('#team').scrollIntoView({block: 'center'})");
         await sleep(350);
         assert.equal(await evaluate("window.directorReveals.length"), 0, 'reduced motion skips director animation');
+        assert.equal(await evaluate("window.teamReveals.length"), 0, 'reduced motion skips team animation');
         assert.equal(await evaluate("getComputedStyle(document.querySelector('#aboutLeadImage')).opacity"), '1');
         await send('Emulation.setEmulatedMedia', { features: [] });
         await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -349,8 +392,14 @@ test('public navigation remains visible across pages, history and refresh', { ti
         assert.equal(await evaluate("document.querySelector('#aboutLeadImage').naturalWidth > 0"), true);
         teamFails = false;
         await send('Network.setCacheDisabled', { cacheDisabled: false });
+        projectDelay = 1500;
         await evaluate("document.querySelector('#mainMenu a[href=\"projects.html\"]').click()");
         await ready('projects.html');
+        assert.equal(await evaluate("Boolean(document.querySelector('#aboutLoader:not(.is-hidden)'))"), true, 'projects loader waits for its API');
+        assert.equal(projectResponded, false);
+        await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
+        assert.equal(projectResponded, true);
+        projectDelay = 0;
         delayApis = true;
         await evaluate("document.querySelector('#mainMenu a[href=\"index.html\"]').click()");
         await ready('index.html');
@@ -429,6 +478,11 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await waitFor("document.querySelector('#pricingCards').textContent.includes('Concrete work')");
         await evaluate('history.back()');
         await ready('projects.html');
+        for (const page of ['planning.html', 'approval-works.html', 'construction-works.html', 'blog-details.html']) {
+            await send('Page.navigate', { url: base + '/' + page });
+            await ready(page);
+            await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
+        }
         await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
         assert.equal(await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"), true);
         await send('Page.navigate', { url: base + '/index.html?slowintro=1' });

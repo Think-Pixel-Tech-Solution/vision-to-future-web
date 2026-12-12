@@ -14,6 +14,7 @@
         if (serialized !== renderedData) {
             renderTeam(team);
             renderedData = serialized;
+            if (window.VTFMotion) window.VTFMotion.registerTeam();
         }
         hasRendered = true;
         if (window.VTFAboutLoader) window.VTFAboutLoader.teamReady();

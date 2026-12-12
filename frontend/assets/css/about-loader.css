@@ -1,3 +1,4 @@
+html { overflow-x: clip; }
 .about-loader[hidden] { display: none; }
 .about-loader {
     position: fixed;

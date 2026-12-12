@@ -36,7 +36,7 @@ function createPage(options = {}) {
         readyState: 'complete',
         getElementById(id) { return id === 'aboutLoader' ? loader : id === 'aboutLeadImage' ? image :
             id === 'aboutDirectorDetails' && options.director ? { hidden: false } : null; },
-        addEventListener() {}, removeEventListener() {}
+        addEventListener() {}, removeEventListener() {}, dispatchEvent() {}
     };
     const window = {
         innerHeight: 800, innerWidth: 1000,
@@ -50,7 +50,7 @@ function createPage(options = {}) {
         return observer;
     }
     window.IntersectionObserver = IntersectionObserver;
-    vm.runInNewContext(source, { window, document, IntersectionObserver, Promise, console: { warn() {} }, Error });
+    vm.runInNewContext(source, { window, document, IntersectionObserver, Promise, Event, console: { warn() {} }, Error });
     return { window, loader, image, classes, imageClasses, animations, timers,
         intersect: visible => observer.callback([{ isIntersecting: visible }]),
         resolveDecode: () => decodeResolve(), rejectDecode: () => decodeReject(new Error('broken')) };
@@ -113,6 +113,43 @@ test('failed lead image uses the existing fallback and a timeout always dismisse
     assert.equal(page.classes.has('is-hidden'), true);
 
     const stalled = createPage();
+    [...stalled.timers.values()].find(timer => timer.delay === 5000).fn();
+    assert.equal(stalled.classes.has('is-hidden'), true);
+});
+
+test('shared loader waits for the page data and releases on timeout', async () => {
+    function genericPage() {
+        const timers = new Map(), events = {}, classes = new Set();
+        let nextId = 0;
+        const loader = {
+            classList: { add: value => classes.add(value) },
+            setAttribute() {}, remove() {}
+        };
+        const document = {
+            readyState: 'loading',
+            body: { firstChild: null, getAttribute: () => 'projects', insertBefore() {} },
+            getElementById: () => null, createElement: () => loader,
+            addEventListener: (name, fn) => { events[name] = fn; },
+            dispatchEvent: event => { events.dispatched = event.type; },
+            querySelectorAll: () => []
+        };
+        const window = {
+            setTimeout: (fn, delay) => { const id = ++nextId; timers.set(id, { fn, delay }); return id; },
+            clearTimeout: id => timers.delete(id),
+            addEventListener() {}
+        };
+        vm.runInNewContext(source, { window, document, Promise, Event, console });
+        return { window, events, timers, classes };
+    }
+    const page = genericPage();
+    page.events.DOMContentLoaded();
+    page.window.VTFPageLoader.dataReady('pricing');
+    assert.equal(page.classes.has('is-hidden'), false);
+    page.window.VTFPageLoader.dataReady('projects');
+    await flush();
+    assert.equal(page.classes.has('is-hidden'), true);
+    assert.equal(page.events.dispatched, 'vtf:page-ready');
+    const stalled = genericPage();
     [...stalled.timers.values()].find(timer => timer.delay === 5000).fn();
     assert.equal(stalled.classes.has('is-hidden'), true);
 });

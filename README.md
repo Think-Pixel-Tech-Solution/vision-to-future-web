@@ -108,6 +108,8 @@ python -m http.server 5500 --directory frontend
 
 Visit <http://localhost:5500/>. Open <http://localhost:5500/admin/login.html> to sign in, or visit <http://localhost:5500/contact.html> to test the contact form. On `localhost` and `127.0.0.1`, the frontend API clients automatically use port `3000`; `window.VTF_API_BASE_URL` can override this when the API is elsewhere.
 
+Public pages share the About-style loader, with a five-second fallback; the homepage keeps its separate two-second introductory logo animation for the initial visit. The Projects, Pricing and Blogs pages signal readiness from their existing public data requests. Directional content and team-card reveals respect reduced-motion preferences and do not require a separate animation library.
+
 ### Test locally
 
 The project uses Node's built-in test runner; run focused isolated tests from the repository root, for example:

@@ -1181,6 +1181,7 @@
                     projectsInitialLoad = false;
                     renderProjectGrid();
                     renderProjectsSummary();
+                    if (window.VTFPageLoader) window.VTFPageLoader.dataReady('projects');
                 }).catch(function (error) {
                     if (current !== projectRequest) return;
                     console.error('[projects] Unable to load projects:', error.message);
@@ -1192,6 +1193,7 @@
                         projectsEmpty.textContent = 'Projects are temporarily unavailable.';
                     }
                     if (projectsSummaryGrid) projectsSummaryGrid.textContent = 'Projects are temporarily unavailable.';
+                    if (window.VTFPageLoader) window.VTFPageLoader.dataReady('projects');
                 });
             }
             if (projectsEmpty) { projectsEmpty.hidden = false; projectsEmpty.textContent = 'Loading projects...'; }
@@ -1412,10 +1414,12 @@
                     if (requestId !== pricingRequestId) return;
                     pricingPackages = packages;
                     renderPricingCards();
+                    if (window.VTFPageLoader) window.VTFPageLoader.dataReady('pricing');
                 }).catch(function (error) {
                     if (requestId !== pricingRequestId) return;
                     console.error('[pricing] Unable to load packages:', error.message);
                     pricingCardsWrap.innerHTML = '<div class="col-12"><div class="projects-empty" role="alert">Pricing packages are temporarily unavailable. Please try again later.</div></div>';
+                    if (window.VTFPageLoader) window.VTFPageLoader.dataReady('pricing');
                 });
             }
             function startPublicPricing() {

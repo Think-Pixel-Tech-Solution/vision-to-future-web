@@ -138,11 +138,14 @@
                     return '<div class="col-lg-4 col-md-6">' + markup + '</div>';
                 }).join('');
                 loadCardPreviews(grid);
+            }).catch(function (error) {
+                console.error('[blogs] Unable to render blog cards:', error);
+                grid.textContent = 'Blogs are temporarily unavailable.';
             });
         }
 
         if (searchInput) searchInput.addEventListener('input', paint);
-        paint();
+        return paint();
     }
 
     function blogFromQuery() {
@@ -332,7 +335,7 @@
             '<span><i class="fa fa-calendar" aria-hidden="true"></i> ' + formatDate(blog.publishedAt || blog.updatedAt || blog.createdAt) + '</span>';
         document.getElementById('blogDetailContent').innerHTML = blog.contentHtml || '';
 
-        mediaURL(blog.featuredMedia).then(function (src) {
+        var featured = mediaURL(blog.featuredMedia).then(function (src) {
             var root = document.getElementById('blogDetailFeaturedMedia');
             if (!root) return;
             if (!src) {
@@ -350,6 +353,7 @@
 
         renderDetailMedia('blogDetailImageGallery', blog.additionalMedia || [], 'image');
         renderDetailMedia('blogDetailVideos', blog.videoMedia || [], 'video');
+        return featured;
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -357,15 +361,16 @@
             (window.VTFHomepageInitialData
                 ? window.VTFHomepageInitialData.take('blogs', function () { return BlogData.load(false); })
                 : BlogData.load(false)).then(function () {
-                renderLatestSection();
-                renderListingPage();
-                renderDetailPage();
+                return Promise.all([renderLatestSection(), renderListingPage(), renderDetailPage()]);
+            }).then(function () {
+                if (window.VTFPageLoader) window.VTFPageLoader.dataReady('blogs');
             }).catch(function (error) {
                 console.error('[blogs] Unable to load blogs:', error.message);
                 ['latestBlogsGrid','blogsListingGrid','blogDetailContent'].forEach(function (id) {
                     var root = document.getElementById(id);
                     if (root) root.textContent = 'Blogs are temporarily unavailable.';
                 });
+                if (window.VTFPageLoader) window.VTFPageLoader.dataReady('blogs');
             });
         }
         var latest = document.getElementById('latestBlogsGrid');

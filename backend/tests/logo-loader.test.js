@@ -24,7 +24,7 @@ function setup() {
         body, referrer: '', readyState: 'complete',
         getElementById: () => loader,
         querySelector: () => ({}),
-        removeEventListener() {}, addEventListener() {}
+        removeEventListener() {}, addEventListener() {}, dispatchEvent() {}
     };
     const window = {
         VTFBlogData: { load: () => request('blogs') },
@@ -53,7 +53,7 @@ function setup() {
     }
     const context = vm.createContext({ window, document, performance: { getEntriesByType: () => [{ type: 'navigate' }] },
         location: { origin: 'https://example.test' }, sessionStorage: { getItem: () => null, setItem() {} },
-        URL, Promise, console: { error() {}, warn() {} } });
+        URL, Promise, Event, console: { error() {}, warn() {} } });
     vm.runInContext(source, context);
     return { window, loader, image, classes, pending, calls, advance };
 }

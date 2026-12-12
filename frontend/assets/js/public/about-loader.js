@@ -1,7 +1,85 @@
 (function () {
     'use strict';
     var loader = document.getElementById('aboutLoader');
-    if (!loader) return;
+    if (!loader) {
+        if (document.getElementById('logoLoader')) return;
+        loader = document.createElement('div');
+        loader.id = 'aboutLoader';
+        loader.className = 'about-loader';
+        loader.setAttribute('role', 'status');
+        loader.setAttribute('aria-label', 'Preparing page');
+        loader.innerHTML = '<div class="about-loader-content">' +
+            '<svg class="about-loader-blueprint" viewBox="0 0 160 105" aria-hidden="true">' +
+            '<path d="M12 92H148M28 92V42L80 12L132 42V92M40 92V49L80 26L120 49V92M52 92V68H68V92M92 92V68H108V92M20 53L80 19L140 53M80 26V58M53 57H67M93 57H107"/></svg>' +
+            '<img src="assets/images/vision-engineering-banner-horizontal.360.webp" alt="" width="360" height="121">' +
+            '<span class="about-loader-message">Preparing page...</span>' +
+            '<span class="about-loader-progress" aria-hidden="true"><span></span></span></div>';
+        document.body.insertBefore(loader, document.body.firstChild);
+        var requiredData = document.body.getAttribute('data-page-data');
+        var genericDomReady = false;
+        var genericDataReady = !requiredData;
+        var genericClosed = false;
+        var genericChecking = false;
+        var imageCleanups = [];
+        var genericTimer = window.setTimeout(closeGeneric, 5000);
+        window.VTFPageLoader = { dataReady: function (name) {
+            if (name === requiredData) { genericDataReady = true; checkGeneric(); }
+        } };
+        function closeGeneric(event) {
+            if (genericClosed) return;
+            genericClosed = true;
+            window.clearTimeout(genericTimer);
+            imageCleanups.forEach(function (cleanup) { cleanup(); });
+            imageCleanups = [];
+            loader.classList.add('is-hidden');
+            loader.setAttribute('aria-hidden', 'true');
+            if (!event || event.type !== 'pagehide') document.dispatchEvent(new Event('vtf:page-ready'));
+            window.setTimeout(function () { loader.remove(); }, 250);
+        }
+        function checkGeneric() {
+            if (!genericDomReady || !genericDataReady || genericClosed || genericChecking) return;
+            genericChecking = true;
+            var images = document.querySelectorAll('main img:not([loading="lazy"])');
+            var visible = Array.prototype.filter.call(images, function (image) {
+                var rect = image.getBoundingClientRect();
+                return rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
+            });
+            Promise.all(visible.map(function (image) {
+                return new Promise(function (resolve) {
+                    function done() {
+                        image.removeEventListener('load', loaded);
+                        image.removeEventListener('error', failed);
+                        resolve();
+                    }
+                    function failed() {
+                        console.warn('[page-loader] Unable to load visible image:', image.currentSrc || image.src);
+                        done();
+                    }
+                    function loaded() {
+                        if (!image.naturalWidth) { failed(); return; }
+                        if (!image.decode) { done(); return; }
+                        image.decode().then(done, function (error) {
+                            console.warn('[page-loader] Unable to decode image:', error);
+                            done();
+                        });
+                    }
+                    imageCleanups.push(done);
+                    if (image.complete) loaded();
+                    else {
+                        image.addEventListener('load', loaded, { once: true });
+                        image.addEventListener('error', failed, { once: true });
+                    }
+                });
+            })).then(closeGeneric);
+        }
+        window.addEventListener('pagehide', closeGeneric, { once: true });
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () {
+            genericDomReady = true;
+            checkGeneric();
+        }, { once: true });
+        else { genericDomReady = true; checkGeneric(); }
+        return;
+    }
     loader.hidden = false;
     var closed = false;
     var domReady = false;
@@ -99,6 +177,7 @@
         if (!event || event.type !== 'pagehide') prepareDirectorReveal();
         loader.classList.add('is-hidden');
         loader.setAttribute('aria-hidden', 'true');
+        if (!event || event.type !== 'pagehide') document.dispatchEvent(new Event('vtf:page-ready'));
         window.setTimeout(function () { loader.remove(); }, 250);
     }
 
