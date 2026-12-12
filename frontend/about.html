@@ -20,8 +20,20 @@
     <link rel="stylesheet" href="assets/css/style.min.css?v=2">
     <link rel="stylesheet" href="assets/css/page-transition.css?v=3">
     <link rel="stylesheet" href="assets/css/floating-social.css">
+    <link rel="stylesheet" href="assets/css/about-loader.css?v=1">
 </head>
 <body id="top">
+    <div class="about-loader" id="aboutLoader" role="status" aria-label="Preparing About Us" hidden>
+        <div class="about-loader-content">
+            <svg class="about-loader-blueprint" viewBox="0 0 160 105" aria-hidden="true">
+                <path d="M12 92H148M28 92V42L80 12L132 42V92M40 92V49L80 26L120 49V92M52 92V68H68V92M92 92V68H108V92M20 53L80 19L140 53M80 26V58M53 57H67M93 57H107"/>
+            </svg>
+            <img src="assets/images/vision-engineering-banner-horizontal.360.webp" alt="" width="360" height="121">
+            <span class="about-loader-message">Preparing About Us...</span>
+            <span class="about-loader-progress" aria-hidden="true"><span></span></span>
+        </div>
+    </div>
+    <script src="assets/js/public/about-loader.js?v=1"></script>
 
     <!-- ================= HEADER / NAVBAR ================= -->
     <header class="site-header" id="site-header">
@@ -128,6 +140,8 @@
                 <p class="section-subtitle">Meet our dedicated team of professionals committed to delivering quality construction, planning, approval, and engineering solutions.</p>
             </div>
             <div id="team-profiles" class="team-profiles"></div>
+            <script src="assets/js/common/team-api.js?v=2"></script>
+            <script src="assets/js/public/team.js?v=4"></script>
             <noscript><p class="team-placeholder-note">Please enable JavaScript to view the team profiles.</p></noscript>
         </div>
     </section>
@@ -232,13 +246,11 @@
 
     <!-- Vendor JS -->
     <script src="assets/js/common/bootstrap.bundle.min.js"></script>
-    <script src="assets/js/common/team-api.js?v=2"></script>
-    <script src="assets/js/public/team.js?v=3"></script>
     <!-- Theme JS -->
     <script src="assets/js/common/homepage-stats-api.js?v=1"></script>
     <script src="assets/js/public/main.min.js?v=2"></script>
     <script src="assets/js/public/motion.js?v=1"></script>
     <script src="assets/js/public/floating-social.js"></script>
-    <script src="assets/js/public/enquiry-popup.js?v=2"></script>
+    <script src="assets/js/public/enquiry-popup.js?v=4"></script>
 </body>
 </html>

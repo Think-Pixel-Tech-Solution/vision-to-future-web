@@ -262,7 +262,7 @@
         });
         function auto() {
             if (seen) return;
-            var loader = document.getElementById('logoLoader');
+            var loader = document.getElementById('logoLoader') || document.getElementById('aboutLoader');
             if (loader && !loader.hidden && getComputedStyle(loader).visibility !== 'hidden' && !loader.classList.contains('is-hidden')) {
                 autoTimer = window.setTimeout(auto,250);return;
             }

@@ -16,6 +16,7 @@
             renderedData = serialized;
         }
         hasRendered = true;
+        if (window.VTFAboutLoader) window.VTFAboutLoader.teamReady();
     }
 
     function restoreTeam() {
@@ -146,6 +147,7 @@
             if (current !== requestId) return;
             console.error('[team] Unable to load team:', error.message);
             if (!hasRendered) container.textContent = 'Team profiles are temporarily unavailable.';
+            if (window.VTFAboutLoader) window.VTFAboutLoader.teamReady();
         });
     }
     container.textContent = 'Loading team profiles...';

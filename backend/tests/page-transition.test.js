@@ -39,10 +39,25 @@ test('public navigation remains visible across pages, history and refresh', { ti
     try { await fsp.access(edge); } catch { t.skip('Microsoft Edge is not available'); return; }
     const apiRequests = [];
     let delayedAbout = false, aboutResponded = false, delayApis = false, slowStatsResponded = false, pricingFails = false;
+    let teamDelay = 0, teamFails = false, teamCalls = 0, teamResponses = 0;
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url, 'http://localhost');
         if (url.pathname.startsWith('/api/')) {
             apiRequests.push(url.pathname + url.search);
+            if (url.pathname === '/api/team') {
+                teamCalls++;
+                const shouldFail = teamFails;
+                const respond = () => {
+                    teamResponses++;
+                    if (shouldFail) res.writeHead(503, { 'content-type': 'application/json' }).end('{"error":"offline"}');
+                    else res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([
+                        { name: 'Director', role: 'Director', director: true, image: 'assets/images/about/about.jpg' }
+                    ]));
+                };
+                if (teamDelay) setTimeout(respond, teamDelay);
+                else respond();
+                return;
+            }
             if (url.pathname === '/api/pricing-packages' && pricingFails) {
                 res.writeHead(503, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end('{"error":"Unavailable"}');
                 return;
@@ -211,6 +226,31 @@ test('public navigation remains visible across pages, history and refresh', { ti
         assert.equal(aboutResponded, false, 'exit starts before the delayed destination responds');
         await ready('about.html');
         delayedAbout = false;
+        await send('Network.setCacheDisabled', { cacheDisabled: true });
+        await evaluate("sessionStorage.removeItem('vtf_public_team_v1')");
+        teamDelay = 1200;
+        const teamBefore = teamCalls;
+        await send('Page.reload');
+        await waitFor("document.querySelector('#aboutLoader:not([hidden])') !== null");
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('#aboutLoader')).visibility"), 'visible');
+        await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
+        assert.equal(teamCalls - teamBefore, 1, 'About loader reuses the team request');
+        assert.equal(await evaluate("document.querySelector('#aboutLeadImage').complete && document.querySelector('#aboutLeadImage').naturalWidth > 0"), true);
+        teamDelay = 3000;
+        const responsesBefore = teamResponses;
+        await send('Page.reload');
+        await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
+        assert.equal(teamResponses, responsesBefore, 'cached profile reveals before background refresh');
+        await waitFor("document.readyState === 'complete'");
+        teamDelay = 0;
+        teamFails = true;
+        await evaluate("sessionStorage.removeItem('vtf_public_team_v1')");
+        await send('Page.reload');
+        await waitFor("document.readyState === 'complete' && document.querySelector('#team-profiles').textContent.includes('temporarily unavailable')");
+        await waitFor("document.querySelector('#aboutLoader') === null || document.querySelector('#aboutLoader').classList.contains('is-hidden')");
+        assert.equal(await evaluate("document.querySelector('#aboutLeadImage').naturalWidth > 0"), true);
+        teamFails = false;
+        await send('Network.setCacheDisabled', { cacheDisabled: false });
         await evaluate("document.querySelector('#mainMenu a[href=\"projects.html\"]').click()");
         await ready('projects.html');
         delayApis = true;
