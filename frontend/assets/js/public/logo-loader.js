@@ -49,7 +49,7 @@
     var statsReady = false;
     var animationReady = false;
     var timeout = window.setTimeout(hide, 6500);
-    var animationTimer = window.setTimeout(function () { animationReady = true; checkReady(); }, 2000);
+    var animationTimer = window.setTimeout(function () { animationReady = true; checkReady(); }, 3000);
     function hide(event) {
         if (closed) return;
         closed = true;

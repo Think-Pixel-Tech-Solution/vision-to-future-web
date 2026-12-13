@@ -40,6 +40,7 @@ function createPage(options = {}) {
     };
     const window = {
         innerHeight: 800, innerWidth: 1000,
+        performance: { getEntriesByType: () => [{ type: options.reload ? 'reload' : 'navigate' }] },
         setTimeout(fn, delay) { const id = ++timerId; timers.set(id, { fn, delay }); return id; },
         clearTimeout(id) { timers.delete(id); },
         matchMedia() { return { matches: !!options.reducedMotion }; },
@@ -56,8 +57,7 @@ function createPage(options = {}) {
         resolveDecode: () => decodeResolve(), rejectDecode: () => decodeReject(new Error('broken')) };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
-
-test('waits for team data and visible lead image decode, without a fixed delay', async () => {
+test('waits for team data and visible lead image decode', async () => {
     const page = createPage();
     assert.equal(page.loader.hidden, false);
     page.window.VTFAboutLoader.teamReady();
@@ -117,8 +117,7 @@ test('failed lead image uses the existing fallback and a timeout always dismisse
     assert.equal(stalled.classes.has('is-hidden'), true);
 });
 
-test('shared loader waits for the page data and releases on timeout', async () => {
-    function genericPage() {
+function genericPage(reload = false) {
         const timers = new Map(), events = {}, classes = new Set();
         let nextId = 0;
         const loader = {
@@ -134,13 +133,16 @@ test('shared loader waits for the page data and releases on timeout', async () =
             querySelectorAll: () => []
         };
         const window = {
+            performance: { getEntriesByType: () => [{ type: reload ? 'reload' : 'navigate' }] },
             setTimeout: (fn, delay) => { const id = ++nextId; timers.set(id, { fn, delay }); return id; },
             clearTimeout: id => timers.delete(id),
-            addEventListener() {}
+            addEventListener: (name, fn) => { events[name] = fn; }
         };
         vm.runInNewContext(source, { window, document, Promise, Event, console });
-        return { window, events, timers, classes };
-    }
+        return { window, events, timers, classes, loader };
+}
+
+test('shared loader waits for the page data and releases on timeout', async () => {
     const page = genericPage();
     page.events.DOMContentLoaded();
     page.window.VTFPageLoader.dataReady('pricing');
@@ -152,4 +154,50 @@ test('shared loader waits for the page data and releases on timeout', async () =
     const stalled = genericPage();
     [...stalled.timers.values()].find(timer => timer.delay === 5000).fn();
     assert.equal(stalled.classes.has('is-hidden'), true);
+});
+
+test('navigation and refresh use the entrance on shared pages', async () => {
+    for (const reload of [false, true]) {
+        const page = genericPage(reload);
+        assert.equal(page.loader.className, 'logo-loader');
+        assert.match(page.loader.innerHTML, /header-banner\.720\.webp/);
+        assert.match(page.loader.innerHTML, /The Address To Your <span>New Life Style\.<\/span>/);
+        page.events.DOMContentLoaded();
+        assert.equal(page.classes.has('is-hidden'), false);
+        page.window.VTFPageLoader.dataReady('projects');
+        await flush();
+        assert.equal(page.classes.has('is-hidden'), true);
+        assert.equal(page.events.dispatched, 'vtf:page-ready');
+    }
+
+    const waiting = genericPage(true);
+    waiting.events.DOMContentLoaded();
+    assert.equal(waiting.classes.has('is-hidden'), false);
+    waiting.window.VTFPageLoader.dataReady('projects');
+    await flush();
+    assert.equal(waiting.classes.has('is-hidden'), true);
+
+    const stalled = genericPage(true);
+    [...stalled.timers.values()].find(timer => timer.delay === 5000).fn();
+    assert.equal(stalled.classes.has('is-hidden'), true);
+});
+
+test('navigation and refresh use the entrance on About', async () => {
+    for (const reload of [false, true]) {
+        const page = createPage({ reload });
+        assert.equal(page.loader.className, 'logo-loader');
+        page.window.VTFAboutLoader.teamReady();
+        page.resolveDecode();
+        await flush();
+        assert.equal(page.classes.has('is-hidden'), true);
+    }
+});
+
+test('pagehide closes the loader without dispatching page-ready', async () => {
+    const leaving = genericPage(true);
+    leaving.events.DOMContentLoaded();
+    leaving.events.pagehide({ type: 'pagehide' });
+    assert.equal(leaving.classes.has('is-hidden'), true);
+    assert.equal(leaving.events.dispatched, undefined);
+    assert.equal([...leaving.timers.values()].some(timer => timer.delay === 2000), false);
 });

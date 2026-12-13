@@ -1,19 +1,21 @@
 (function () {
     'use strict';
+    function prepareEntrance(element) {
+        element.className = 'logo-loader';
+        element.setAttribute('aria-label', 'Loading Vision To Future');
+        element.innerHTML = '<div class="logo-loader-inner">' +
+            '<span class="logo-loader-image-wrap"><img class="logo-loader-image" src="assets/images/header-banner.720.webp?v=4" alt="Vision To Future - Planners and Developers" width="648" height="182"></span>' +
+            '<p class="logo-loader-tagline">The Address To Your <span>New Life Style.</span></p>' +
+            '<span class="logo-loader-progress" aria-hidden="true"><span></span></span>' +
+            '<p class="logo-loader-message">Loading Experience...</p></div>';
+    }
     var loader = document.getElementById('aboutLoader');
     if (!loader) {
         if (document.getElementById('logoLoader')) return;
         loader = document.createElement('div');
         loader.id = 'aboutLoader';
-        loader.className = 'about-loader';
         loader.setAttribute('role', 'status');
-        loader.setAttribute('aria-label', 'Preparing page');
-        loader.innerHTML = '<div class="about-loader-content">' +
-            '<svg class="about-loader-blueprint" viewBox="0 0 160 105" aria-hidden="true">' +
-            '<path d="M12 92H148M28 92V42L80 12L132 42V92M40 92V49L80 26L120 49V92M52 92V68H68V92M92 92V68H108V92M20 53L80 19L140 53M80 26V58M53 57H67M93 57H107"/></svg>' +
-            '<img src="assets/images/vision-engineering-banner-horizontal.360.webp" alt="" width="360" height="121">' +
-            '<span class="about-loader-message">Preparing page...</span>' +
-            '<span class="about-loader-progress" aria-hidden="true"><span></span></span></div>';
+        prepareEntrance(loader);
         document.body.insertBefore(loader, document.body.firstChild);
         var requiredData = document.body.getAttribute('data-page-data');
         var genericDomReady = false;
@@ -80,6 +82,7 @@
         else { genericDomReady = true; checkGeneric(); }
         return;
     }
+    prepareEntrance(loader);
     loader.hidden = false;
     var closed = false;
     var domReady = false;

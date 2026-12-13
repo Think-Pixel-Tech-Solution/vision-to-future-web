@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../../frontend/assets/js/public/logo-loader.js'), 'utf8');
 
-function setup() {
+function setup(options = {}) {
     let now = 0, id = 0;
     const timers = new Map(), pending = {}, calls = [];
     const classes = new Set();
@@ -21,7 +21,7 @@ function setup() {
     const body = {};
     const listeners = {};
     const document = {
-        body, referrer: '', readyState: 'complete',
+        body, referrer: options.sameOrigin ? 'https://example.test/about.html' : '', readyState: 'complete',
         getElementById: () => loader,
         querySelector: () => ({}),
         removeEventListener() {}, addEventListener() {}, dispatchEvent() {}
@@ -51,15 +51,15 @@ function setup() {
         }
         now = end;
     }
-    const context = vm.createContext({ window, document, performance: { getEntriesByType: () => [{ type: 'navigate' }] },
-        location: { origin: 'https://example.test' }, sessionStorage: { getItem: () => null, setItem() {} },
+    const context = vm.createContext({ window, document, performance: { getEntriesByType: () => [{ type: options.reload ? 'reload' : 'navigate' }] },
+        location: { origin: 'https://example.test' }, sessionStorage: { getItem: () => options.seen ? '1' : null, setItem() {} },
         URL, Promise, Event, console: { error() {}, warn() {} } });
     vm.runInContext(source, context);
     return { window, loader, image, classes, pending, calls, advance };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-test('only hero statistics preload and the logo stays visible for two seconds', async () => {
+test('only hero statistics preload and the entrance remains visible for three seconds', async () => {
     const run = setup();
     await flush();
     assert.equal(run.image.src, 'assets/images/header-banner.720.webp?v=4');
@@ -68,7 +68,8 @@ test('only hero statistics preload and the logo stays visible for two seconds', 
     run.pending.stats.resolve(['stat']);
     await flush();
     assert.deepEqual(await reused, ['stat']);
-    run.advance(1999);
+    assert.equal(run.classes.has('is-hidden'), false);
+    run.advance(2999);
     assert.equal(run.classes.has('is-hidden'), false);
     run.advance(1);
     assert.equal(run.classes.has('is-hidden'), true);
@@ -80,9 +81,17 @@ test('failed statistics settle independently and slow statistics have a maximum 
     await flush();
     failed.pending.stats.reject(new Error('offline'));
     await flush();
-    failed.advance(2000);
+    failed.advance(3000);
     assert.equal(failed.classes.has('is-hidden'), true);
     assert.deepEqual(failed.calls, ['stats']);
+    const delayed = setup();
+    await flush();
+    delayed.advance(4000);
+    assert.equal(delayed.classes.has('is-hidden'), false);
+    delayed.pending.stats.resolve([]);
+    await flush();
+    delayed.advance(0);
+    assert.equal(delayed.classes.has('is-hidden'), true);
     const slow = setup();
     await flush();
     slow.advance(6499);
@@ -99,4 +108,17 @@ test('below-fold data is requested only when its consumer starts', async () => {
     assert.deepEqual(run.calls, ['stats', 'projects']);
     run.pending.projects.resolve(['project']);
     assert.deepEqual(await projects, ['project']);
+});
+
+test('homepage refresh shows the entrance even after an earlier visit', async () => {
+    const run = setup({ reload: true, seen: true, sameOrigin: true });
+    await flush();
+    assert.equal(run.loader.hidden, false);
+    run.pending.stats.resolve([]);
+    await flush();
+    run.advance(3000);
+    assert.equal(run.classes.has('is-hidden'), true);
+
+    const navigation = setup({ seen: true, sameOrigin: true });
+    assert.equal(navigation.loader.removed, true);
 });
