@@ -28,7 +28,7 @@
         });
     }
     new MutationObserver(render).observe(grid, { childList: true, subtree: true });
-    fetch(base.replace(/\/$/, '') + '/api/project-publications?public=1', { credentials: 'include', cache: 'no-store' })
+    fetch(base.replace(/\/$/, '') + '/api/projects?publication=1&public=1', { credentials: 'include', cache: 'no-store' })
         .then(function (response) {
             if (!response.ok) throw new Error('HTTP ' + response.status);
             return response.json();

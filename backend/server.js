@@ -11,8 +11,6 @@ const routes = {
     '/api/homepage-stats': require('./api/homepage-stats'),
     '/api/team': require('./api/team'),
     '/api/projects': require('./api/projects'),
-    '/api/project-publications': require('./api/project-publications'),
-    '/api/seo-pages': require('./api/seo-pages'),
     '/api/blog-categories': require('./api/blog-categories'),
     '/api/blogs': require('./api/blogs'),
     '/api/blog-media': require('./api/blog-media'),

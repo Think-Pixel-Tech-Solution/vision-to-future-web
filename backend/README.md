@@ -78,7 +78,7 @@ Run `node --test backend/tests/team-api.test.js backend/tests/r2-client.test.js`
 
 ## Project Management and R2
 
-Individual project page publication uses `backend/sql/project-publication.sql`, applied after the existing project migration. All existing projects start without a publication record; existing public listing behavior is unchanged. The separate **Project Publishing** dashboard section lets an authenticated admin set a unique slug and optional title and description, and explicitly publish or unpublish each page. `GET /api/project-publications?public=1` returns published records only; admin reads and writes require the existing session and state-changing writes additionally require the existing origin and CSRF checks. Project deletion cascades to its publication record.
+Individual project page publication uses `backend/sql/project-publication.sql`, applied after the existing project migration. All existing projects start without a publication record; existing public listing behavior is unchanged. The separate **Project Publishing** dashboard section lets an authenticated admin set a unique slug and optional title and description, and explicitly publish or unpublish each page. Publication records are handled through the existing projects endpoint using `GET /api/projects?publication=1&public=1` for public reads and authenticated `GET/PUT /api/projects?publication=1` for admin management. Project deletion cascades to its publication record.
 
 Test the migration and workflow on a disposable Supabase project first. Apply the migration before deploying the backend and deploy the backend before the frontend, because the sitemap depends on this endpoint. No new environment variables or R2 changes are required.
 

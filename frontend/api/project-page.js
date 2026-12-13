@@ -89,7 +89,7 @@ module.exports = async function projectPage(req, res) {
     if (slugs.length !== 1 || slugs[0].length > 200 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugs[0]))
         return send(res, req.method, 404, 'Project not found.');
     try {
-        const [publications, projects] = await Promise.all([getJson('project-publications'), getJson('projects')]);
+        const [publications, projects] = await Promise.all([getJson('projects?publication=1'), getJson('projects')]);
         const matches = publications.filter(item => item && item.published === true && item.slug === slugs[0]);
         if (!matches.length) return send(res, req.method, 404, 'Project not found.');
         const record = matches[0];

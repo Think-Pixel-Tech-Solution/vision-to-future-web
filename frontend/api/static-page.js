@@ -55,7 +55,7 @@ module.exports = async function staticPage(req, res) {
     try {
         const [html, response] = await Promise.all([
             fs.readFile(path.join(__dirname, '..', pages[route]), 'utf8'),
-            fetch('https://api.vfassociates.com/api/seo-pages?public=1', { signal: AbortSignal.timeout(8000) })
+            fetch('https://api.vfassociates.com/api/homepage-stats?seo=1&public=1', { signal: AbortSignal.timeout(8000) })
         ]);
         if (!response.ok) throw new Error('SEO settings API returned HTTP ' + response.status);
         const records = await response.json();

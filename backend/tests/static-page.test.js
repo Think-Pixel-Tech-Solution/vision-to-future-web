@@ -9,7 +9,7 @@ test('static renderer applies published SEO settings without duplicate tags', as
         meta_description: 'New description', robots_directive: 'noindex, follow', og_title: '', og_description: '',
         og_image: '', twitter_card: 'summary' }];
     global.fetch = async (url, options) => {
-        assert.equal(url, 'https://api.vfassociates.com/api/seo-pages?public=1');
+        assert.equal(url, 'https://api.vfassociates.com/api/homepage-stats?seo=1&public=1');
         assert.ok(options.signal);
         return { ok: true, json: async () => rows };
     };

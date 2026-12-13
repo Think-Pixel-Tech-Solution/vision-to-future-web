@@ -44,7 +44,7 @@
     el('Reload').addEventListener('click', async function () {
         this.disabled = true;
         try {
-            var result = await request('/api/seo-pages?admin=1');
+            var result = await request('/api/homepage-stats?seo=1&admin=1');
             if (!Array.isArray(result)) throw new Error('Invalid SEO settings response.');
             rows = result;
             loaded = true;
@@ -79,7 +79,7 @@
         var button = this.querySelector('button[type="submit"]');
         button.disabled = true;
         try {
-            var data = await request('/api/seo-pages', { method: 'PUT',
+            var data = await request('/api/homepage-stats?seo=1', { method: 'PUT',
                 headers: { 'Content-Type': 'application/json', 'X-VTF-CSRF': '1' },
                 body: JSON.stringify({ page_path: el('Path').value, seo_title: el('Title').value.trim(),
                     meta_description: el('Description').value.trim(), robots_directive: el('Index').value + ', ' + el('Follow').value,

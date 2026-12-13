@@ -28,7 +28,7 @@
         reload.disabled = true;
         status.textContent = 'Loading saved projects...';
         try {
-            var result = await Promise.all([window.VTFProjectsAPI.adminList(), request('/api/project-publications?admin=1')]);
+            var result = await Promise.all([window.VTFProjectsAPI.adminList(), request('/api/projects?publication=1&admin=1')]);
             projects = result[0].projects;
             rows = result[1];
             if (!Array.isArray(rows)) throw new Error('Invalid publishing response.');
@@ -47,7 +47,7 @@
         var button = form.querySelector('button[type="submit"]');
         button.disabled = true;
         try {
-            var saved = await request('/api/project-publications', { method: 'PUT',
+            var saved = await request('/api/projects?publication=1', { method: 'PUT',
                 headers: { 'Content-Type': 'application/json', 'X-VTF-CSRF': '1' },
                 body: JSON.stringify({ project_id: select.value, slug: byId('Slug').value.trim(),
                     seo_title: byId('Title').value.trim(), seo_description: byId('Description').value.trim(),

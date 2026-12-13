@@ -18,7 +18,7 @@ client.createBackendClient = () => ({
     }
 });
 auth.authenticateAdmin = async req => req.headers.cookie === 'valid-session' ? { username: 'admin' } : null;
-const handler = require('../api/seo-pages');
+const handler = require('../api/homepage-stats');
 test('SEO settings enforce authentication, CSRF, safe fields and publication', async t => {
     const previous = process.env.ALLOWED_ORIGIN;
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';
@@ -26,7 +26,7 @@ test('SEO settings enforce authentication, CSRF, safe fields and publication', a
     const server = http.createServer(handler);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => new Promise(resolve => server.close(resolve)));
-    const url = 'http://127.0.0.1:' + server.address().port + '/api/seo-pages';
+    const url = 'http://127.0.0.1:' + server.address().port + '/api/homepage-stats?seo=1';
     const headers = { origin: 'http://localhost:5500', 'x-vtf-csrf': '1', cookie: 'valid-session', 'content-type': 'application/json' };
     const body = { page_path: '/about', seo_title: 'About', meta_description: 'Description', robots_directive: 'index, follow',
         og_title: '', og_description: '', og_image: '', twitter_card: 'summary', published: false };
@@ -39,8 +39,8 @@ test('SEO settings enforce authentication, CSRF, safe fields and publication', a
         assert.equal((await put({ ...body, ...changes })).status, 400);
     }
     assert.equal((await put(body)).status, 200);
-    assert.deepEqual(await (await fetch(url + '?public=1')).json(), []);
-    assert.equal((await fetch(url + '?admin=1')).status, 401);
+    assert.deepEqual(await (await fetch(url + '&public=1')).json(), []);
+    assert.equal((await fetch(url + '&admin=1')).status, 401);
     assert.equal((await put({ ...body, published: true })).status, 200);
-    assert.equal((await (await fetch(url + '?public=1')).json())[0].page_path, '/about');
+    assert.equal((await (await fetch(url + '&public=1')).json())[0].page_path, '/about');
 });

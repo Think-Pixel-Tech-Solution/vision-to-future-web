@@ -2,8 +2,8 @@
 
 const SITE = 'https://vfassociates.com';
 const BLOGS_API = 'https://api.vfassociates.com/api/blogs?public=1';
-const PROJECTS_API = 'https://api.vfassociates.com/api/project-publications?public=1';
-const SEO_API = 'https://api.vfassociates.com/api/seo-pages?public=1';
+const PROJECTS_API = 'https://api.vfassociates.com/api/projects?publication=1&public=1';
+const SEO_API = 'https://api.vfassociates.com/api/homepage-stats?seo=1&public=1';
 const PAGES = ['/', '/about', '/services', '/planning', '/approval-works',
     '/construction-works', '/projects', '/blogs', '/pricing', '/contact'];
 

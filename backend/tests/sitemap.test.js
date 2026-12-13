@@ -12,9 +12,9 @@ async function serve(t, apiResponse, projectResponse, seoResponse) {
     const originalFetch = global.fetch;
     global.fetch = async (url, options) => {
         assert.ok(options.signal);
-        if (url === 'https://api.vfassociates.com/api/seo-pages?public=1')
+        if (url === 'https://api.vfassociates.com/api/homepage-stats?seo=1&public=1')
             return seoResponse || { ok: true, json: async () => [] };
-        if (url === 'https://api.vfassociates.com/api/project-publications?public=1')
+        if (url === 'https://api.vfassociates.com/api/projects?publication=1&public=1')
             return projectResponse || { ok: true, json: async () => [{ slug: 'public-project', published: true }, { slug: 'draft-project', published: false }] };
         assert.equal(url, 'https://api.vfassociates.com/api/blogs?public=1');
         if (apiResponse instanceof Error) throw apiResponse;

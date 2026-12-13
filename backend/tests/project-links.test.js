@@ -30,7 +30,7 @@ test('published project links augment cards without replacing their existing ove
     };
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../frontend/assets/js/public/project-links.js'), 'utf8'), context);
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(requested, 'https://example.com/api/project-publications?public=1');
+    assert.equal(requested, 'https://example.com/api/projects?publication=1&public=1');
     assert.equal(added.href, '/project?slug=house');
     assert.equal(added.attributes['aria-label'], 'View project page for House');
     const original = added;

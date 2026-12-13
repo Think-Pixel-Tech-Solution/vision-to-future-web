@@ -51,6 +51,16 @@ function validProjects(projects) {
     });
 }
 
+function validPublication(value) {
+    return value && typeof value === 'object' && !Array.isArray(value) &&
+        Object.keys(value).every(key => ['project_id', 'slug', 'published', 'seo_title', 'seo_description'].includes(key)) &&
+        typeof value.project_id === 'string' && uuid.test(value.project_id) &&
+        typeof value.slug === 'string' && value.slug.length <= 200 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.slug) &&
+        typeof value.published === 'boolean' &&
+        typeof value.seo_title === 'string' && value.seo_title.length <= 200 &&
+        typeof value.seo_description === 'string' && value.seo_description.length <= 2000;
+}
+
 module.exports = async function projects(req, res) {
     const method = req.method === 'OPTIONS' ? req.headers['access-control-request-method'] : req.method;
     if (!['GET','PUT'].includes(method)) {
@@ -59,9 +69,32 @@ module.exports = async function projects(req, res) {
     }
     if (!prepare(req, res, method)) return;
     try {
-        const admin = method === 'PUT' || new URL(req.url, 'http://localhost').searchParams.get('admin') === '1';
+        const url = new URL(req.url, 'http://localhost');
+        const publicationMode = url.searchParams.get('publication') === '1';
+        const admin = method === 'PUT' || url.searchParams.get('admin') === '1';
         if (admin && !await authenticateAdmin(req)) return respond(res, 401, { error: 'Admin authentication required.' });
         const db = createBackendClient();
+        if (publicationMode) {
+            if (method === 'GET') {
+                let query = db.from('project_publications')
+                    .select('project_id,slug,published,seo_title,seo_description,updated_at');
+                if (!admin) query = query.eq('published', true);
+                const { data, error } = await query;
+                if (error) throw error;
+                return admin ? respond(res, 200, data) : respondPublic(req, res, data);
+            }
+            let body;
+            try { body = await readJson(req, 8192); }
+            catch (error) { return respond(res, error.status || 400, { error: error.message }); }
+            if (!validPublication(body)) return respond(res, 400, { error: 'Invalid project publication details.' });
+            const { data, error } = await db.from('project_publications')
+                .upsert({ ...body, updated_at: new Date().toISOString() }, { onConflict: 'project_id' })
+                .select('project_id,slug,published,seo_title,seo_description,updated_at').single();
+            if (error && error.code === '23505') return respond(res, 409, { error: 'This project URL is already in use.' });
+            if (error && error.code === '23503') return respond(res, 400, { error: 'The project no longer exists.' });
+            if (error) throw error;
+            return respond(res, 200, data);
+        }
         if (method === 'GET') {
             const { data, error } = await db.rpc('project_snapshot');
             if (error) throw error;
@@ -84,3 +117,4 @@ module.exports = async function projects(req, res) {
     }
 };
 module.exports.validProjects = validProjects;
+module.exports.validPublication = validPublication;

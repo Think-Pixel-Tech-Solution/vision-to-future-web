@@ -9,7 +9,7 @@ test('project pages require explicit publication and render escaped content', as
     let publications = [{ project_id: 'one', slug: 'example-house', published: true, seo_title: 'Custom SEO', seo_description: 'Project description' },
         { project_id: 'two', slug: 'draft', published: false, seo_title: '', seo_description: '' }];
     let projects = [{ id: 'one', name: 'Example <House>', location: 'Madurai', description: '<script>bad</script>' }];
-    global.fetch = async url => ({ ok: true, json: async () => url.includes('project-publications') ? publications : projects });
+    global.fetch = async url => ({ ok: true, json: async () => url.includes('publication=1') ? publications : projects });
     t.after(() => { global.fetch = originalFetch; });
     const server = http.createServer(handler);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
