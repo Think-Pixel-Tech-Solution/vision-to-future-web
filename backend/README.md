@@ -78,6 +78,10 @@ Run `node --test backend/tests/team-api.test.js backend/tests/r2-client.test.js`
 
 ## Project Management and R2
 
+Individual project page publication uses `backend/sql/project-publication.sql`, applied after the existing project migration. All existing projects start without a publication record; existing public listing behavior is unchanged. The separate **Project Publishing** dashboard section lets an authenticated admin set a unique slug and optional title and description, and explicitly publish or unpublish each page. `GET /api/project-publications?public=1` returns published records only; admin reads and writes require the existing session and state-changing writes additionally require the existing origin and CSRF checks. Project deletion cascades to its publication record.
+
+Test the migration and workflow on a disposable Supabase project first. Apply the migration before deploying the backend and deploy the backend before the frontend, because the sitemap depends on this endpoint. No new environment variables or R2 changes are required.
+
 Review and run `backend/sql/project-management.sql` in the Supabase SQL Editor **after** `team-management.sql` and `media-cleanup.sql`. It adds service-role-only snapshot and atomic save functions, plus cleanup triggers, without deleting existing projects or images. The shared `team_upload_operations` table also tracks project uploads despite its name. No environment variables or new tables are required.
 
 The dashboard loads a versioned project snapshot. Add, edit, or remove entries in the draft, then select **Save Project Changes** to publish them together. Cover and gallery images are uploaded to R2 under `projects/`; existing project details and updates outside this editor are preserved. A stale snapshot produces a conflict instead of overwriting another editor. Copy unsaved edits before reloading after a conflict. Removing a saved image or project queues eligible project-owned objects for the existing reference-safe cleanup, subject to its legacy URL pause and other protections described below. An uploaded image from an abandoned or failed draft is not automatically deleted.

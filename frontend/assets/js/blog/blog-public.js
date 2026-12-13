@@ -155,6 +155,67 @@
         return BlogData.getBlogBySlug(slug);
     }
 
+    function setHeadAttribute(tag, attribute, name, value) {
+        var element = document.head.querySelector(tag + '[' + attribute + '="' + name + '"]');
+        if (!element) {
+            element = document.createElement(tag);
+            element.setAttribute(attribute, name);
+            document.head.appendChild(element);
+        }
+        element.setAttribute(tag === 'link' ? 'href' : 'content', value);
+    }
+
+    function updateDetailSEO(blog) {
+        var canonical = 'https://vfassociates.com/blog-details?slug=' + encodeURIComponent(blog.slug);
+        var title = (blog.seoTitle || '').trim() || blog.title + ' | Vision To Future';
+        var description = (blog.seoDescription || '').trim() || (blog.shortDescription || '').trim() ||
+            'Read ' + blog.title + ' from Vision To Future.';
+        var image = 'https://vfassociates.com/assets/images/header-banner.720.webp';
+        if (blog.featuredMedia && blog.featuredMedia.type === 'image' && blog.featuredMedia.url) {
+            try {
+                var media = new URL(blog.featuredMedia.url);
+                if (media.protocol === 'https:') image = media.href;
+            } catch (error) {
+                console.warn('[blogs] Featured image URL is invalid.');
+            }
+        }
+        document.title = title;
+        setHeadAttribute('meta', 'name', 'description', description);
+        setHeadAttribute('link', 'rel', 'canonical', canonical);
+        setHeadAttribute('meta', 'name', 'robots', 'index, follow');
+        setHeadAttribute('meta', 'property', 'og:type', 'article');
+        setHeadAttribute('meta', 'property', 'og:site_name', 'Vision To Future');
+        setHeadAttribute('meta', 'property', 'og:title', title);
+        setHeadAttribute('meta', 'property', 'og:description', description);
+        setHeadAttribute('meta', 'property', 'og:url', canonical);
+        setHeadAttribute('meta', 'property', 'og:image', image);
+        setHeadAttribute('meta', 'name', 'twitter:card', 'summary_large_image');
+        setHeadAttribute('meta', 'name', 'twitter:title', title);
+        setHeadAttribute('meta', 'name', 'twitter:description', description);
+        setHeadAttribute('meta', 'name', 'twitter:image', image);
+
+        var article = {
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: blog.title,
+            description: description,
+            mainEntityOfPage: canonical,
+            publisher: { '@type': 'Organization', name: 'Vision To Future', url: 'https://vfassociates.com/' }
+        };
+        if (blog.author && blog.author.trim()) article.author = { '@type': 'Person', name: blog.author.trim() };
+        if (blog.publishedAt && !Number.isNaN(new Date(blog.publishedAt).getTime())) article.datePublished = blog.publishedAt;
+        if (blog.updatedAt && !Number.isNaN(new Date(blog.updatedAt).getTime())) article.dateModified = blog.updatedAt;
+        if (image !== 'https://vfassociates.com/assets/images/header-banner.720.webp') article.image = image;
+        var structuredData = document.getElementById('blogStructuredData');
+        if (!structuredData) {
+            structuredData = document.createElement('script');
+            structuredData.id = 'blogStructuredData';
+            structuredData.type = 'application/ld+json';
+            document.head.appendChild(structuredData);
+        }
+        structuredData.textContent = JSON.stringify(article).replace(/</g, '\\u003c');
+    }
+
     function setupMedia3DCarousel(root, type) {
         var stage = root.querySelector('.media-3d-stage');
         if (!stage) return;
@@ -327,7 +388,7 @@
             return;
         }
 
-        document.title = blog.title + ' | Vision To Future';
+        updateDetailSEO(blog);
         titleEl.textContent = blog.title;
         document.getElementById('blogDetailMeta').innerHTML =
             '<span class="blog-chip">' + escapeHTML(getCategoryName(blog.categoryId, categories)) + '</span>' +
@@ -368,7 +429,8 @@
                 console.error('[blogs] Unable to load blogs:', error.message);
                 ['latestBlogsGrid','blogsListingGrid','blogDetailContent'].forEach(function (id) {
                     var root = document.getElementById(id);
-                    if (root) root.textContent = 'Blogs are temporarily unavailable.';
+                    if (root && !(id === 'blogDetailContent' && document.getElementById('blogStructuredData')))
+                        root.textContent = 'Blogs are temporarily unavailable.';
                 });
                 if (window.VTFPageLoader) window.VTFPageLoader.dataReady('blogs');
             });

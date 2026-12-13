@@ -27,6 +27,14 @@ Public homepage requests for blogs, categories, statistics, projects and pricing
 
 The homepage loads its project, blog and pricing data as those sections approach the viewport. The embedded maps on the homepage and contact page load near the viewport, with a no-JavaScript fallback. The hero video waits for the page load event before starting viewport-controlled playback; its poster remains available immediately.
 
+## Search metadata
+
+The ten public static pages contain titles, descriptions, canonical URLs, social metadata and structured data in their HTML. A frontend Vercel function renders published blog pages using the blog editor's SEO title and description when present, with fallbacks to the article title and summary. It uses only the existing public blog API; unavailable or unpublished articles return an error rather than draft content. The function and routing require verification on a Vercel preview deployment before production use. A simple static server still serves the JavaScript-rendered blog template and does not exercise Vercel routing.
+
+The sitemap at `/sitemap.xml` includes the public static pages, published blogs and explicitly published project pages. Existing projects stay in the public listing but have no individual page until an administrator publishes one using **Project Publishing**. These settings are separate from project lifecycle status. SEO administration for static pages is not yet implemented. No new environment variables are required.
+
+Before deploying the project-publishing feature, apply `backend/sql/project-publication.sql` to an isolated Supabase database with the existing baseline schema and test the dashboard, publishing, unpublishing, deletion and sitemap there. For production, back up the database, apply the migration, deploy the backend, then deploy the frontend. The frontend sitemap requires the new backend endpoint; deploying frontend first will make the sitemap return 503. Verify routing and initial HTML on a Vercel preview deployment. Roll back the frontend first, then the backend; retain the table until publication data has been backed up and a database rollback has been reviewed.
+
 ## Project layout
 
 ```text

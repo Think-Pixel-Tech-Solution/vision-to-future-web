@@ -8,11 +8,15 @@ const path = require('node:path');
 const handler = require('../../frontend/api/sitemap');
 const frontend = path.join(__dirname, '../../frontend');
 
-async function serve(t, apiResponse) {
+async function serve(t, apiResponse, projectResponse, seoResponse) {
     const originalFetch = global.fetch;
     global.fetch = async (url, options) => {
-        assert.equal(url, 'https://api.vfassociates.com/api/blogs?public=1');
         assert.ok(options.signal);
+        if (url === 'https://api.vfassociates.com/api/seo-pages?public=1')
+            return seoResponse || { ok: true, json: async () => [] };
+        if (url === 'https://api.vfassociates.com/api/project-publications?public=1')
+            return projectResponse || { ok: true, json: async () => [{ slug: 'public-project', published: true }, { slug: 'draft-project', published: false }] };
+        assert.equal(url, 'https://api.vfassociates.com/api/blogs?public=1');
         if (apiResponse instanceof Error) throw apiResponse;
         return apiResponse;
     };
@@ -32,12 +36,13 @@ test('sitemap returns canonical clean public URLs and published blog modificatio
             { slug: 'secret-draft', status: 'draft' }
         ]
     });
+
     const result = await request();
     assert.equal(result.status, 200);
     assert.match(result.headers.get('content-type'), /^application\/xml\b/);
     const xml = await result.text();
     const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-    assert.equal(locations.length, 12);
+    assert.equal(locations.length, 13);
     assert.equal(new Set(locations).size, locations.length);
     for (const location of locations) {
         const url = new URL(location);
@@ -46,6 +51,8 @@ test('sitemap returns canonical clean public URLs and published blog modificatio
     }
     assert.ok(locations.includes('https://vfassociates.com/blog-details?slug=first-post'));
     assert.ok(locations.includes('https://vfassociates.com/blog-details?slug=another-post'));
+    assert.ok(locations.includes('https://vfassociates.com/project?slug=public-project'));
+    assert.doesNotMatch(xml, /draft-project/);
     assert.doesNotMatch(xml, /secret-draft/);
     assert.match(xml, /<lastmod>2025-02-01T04:30:00\.000Z<\/lastmod>/);
     assert.match(xml, /<lastmod>2025-01-03T00:00:00\.000Z<\/lastmod>/);
@@ -54,6 +61,30 @@ test('sitemap returns canonical clean public URLs and published blog modificatio
     assert.match(head.headers.get('content-type'), /^application\/xml\b/);
     assert.equal(await head.text(), '');
     assert.equal((await request('POST')).status, 405);
+});
+
+test('sitemap excludes published noindex settings', async t => {
+    const request = await serve(t, { ok: true, json: async () => [] }, undefined,
+        { ok: true, json: async () => [{ page_path: '/about', published: true, robots_directive: 'noindex, follow' }] });
+    const result = await request();
+    assert.equal(result.status, 200);
+    assert.doesNotMatch(await result.text(), /<loc>https:\/\/vfassociates\.com\/about<\/loc>/);
+});
+
+test('sitemap includes projects even when no blogs are published', async t => {
+    const request = await serve(t, { ok: true, json: async () => [] });
+    const xml = await (await request()).text();
+    assert.match(xml, /https:\/\/vfassociates\.com\/project\?slug=public-project/);
+});
+
+test('sitemap fails closed when project publication data is unavailable', async t => {
+    const request = await serve(t, { ok: true, json: async () => [] }, { ok: false, status: 503 });
+    const originalError = console.error;
+    console.error = () => {};
+    t.after(() => { console.error = originalError; });
+    const result = await request();
+    assert.equal(result.status, 503);
+    assert.equal(result.headers.get('cache-control'), 'no-store');
 });
 
 test('sitemap reports API failure or invalid public data rather than caching an incomplete sitemap', async t => {
@@ -85,7 +116,7 @@ test('sitemap rejects malformed slugs, timestamps and duplicate published URLs',
 test('Vercel routes sitemap separately while retaining the backend rewrite and robots directives', () => {
     const config = JSON.parse(fs.readFileSync(path.join(frontend, 'vercel.json'), 'utf8'));
     assert.deepEqual(config.rewrites[0], { source: '/sitemap.xml', destination: '/api/sitemap' });
-    assert.deepEqual(config.rewrites[1], { source: '/api/:path*', destination: 'https://api.vfassociates.com/api/:path*' });
+    assert.ok(config.rewrites.some(route => route.source === '/api/:path*' && route.destination === 'https://api.vfassociates.com/api/:path*'));
     const robots = fs.readFileSync(path.join(frontend, 'robots.txt'), 'utf8');
     assert.match(robots, /^Sitemap: https:\/\/vfassociates\.com\/sitemap\.xml$/m);
     assert.match(robots, /^Disallow: \/admin\/$/m);

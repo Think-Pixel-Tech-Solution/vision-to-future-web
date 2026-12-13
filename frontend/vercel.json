@@ -1,10 +1,41 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/blog-page.js": {
+      "includeFiles": "blog-details.html"
+    },
+    "api/project-page.js": {
+      "includeFiles": "blog-details.html"
+    },
+    "api/static-page.js": {
+      "includeFiles": "*.html"
+    }
+  },
+  "routes": [
+    { "src": "^/$", "dest": "/api/static-page?seo_page=%2F" },
+    { "src": "^/about$", "dest": "/api/static-page?seo_page=%2Fabout" },
+    { "src": "^/services$", "dest": "/api/static-page?seo_page=%2Fservices" },
+    { "src": "^/planning$", "dest": "/api/static-page?seo_page=%2Fplanning" },
+    { "src": "^/approval-works$", "dest": "/api/static-page?seo_page=%2Fapproval-works" },
+    { "src": "^/construction-works$", "dest": "/api/static-page?seo_page=%2Fconstruction-works" },
+    { "src": "^/projects$", "dest": "/api/static-page?seo_page=%2Fprojects" },
+    { "src": "^/blogs$", "dest": "/api/static-page?seo_page=%2Fblogs" },
+    { "src": "^/pricing$", "dest": "/api/static-page?seo_page=%2Fpricing" },
+    { "src": "^/contact$", "dest": "/api/static-page?seo_page=%2Fcontact" },
+    {
+      "src": "^/blog-details$",
+      "dest": "/api/blog-page"
+    }
+  ],
   "rewrites": [
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
+    },
+    {
+      "source": "/project",
+      "destination": "/api/project-page"
     },
     {
       "source": "/api/:path*",

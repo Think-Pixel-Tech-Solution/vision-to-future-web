@@ -38,6 +38,8 @@
                 <button class="admin-nav-link is-active" data-admin-section="dashboard"><i class="fa fa-dashboard"></i> Dashboard</button>
                 <button class="admin-nav-link" data-admin-section="hero-stats"><i class="fa fa-desktop"></i> Website Content</button>
                 <button class="admin-nav-link" data-admin-section="projects"><i class="fa fa-building"></i> Projects</button>
+                <button class="admin-nav-link" data-admin-section="project-publishing"><i class="fa fa-globe"></i> Project Publishing</button>
+                <button class="admin-nav-link" data-admin-section="seo"><i class="fa fa-search"></i> SEO Management</button>
                 <button class="admin-nav-link" data-admin-section="manage"><i class="fa fa-pencil-square-o"></i> Blog Management</button>
                 <button class="admin-nav-link" data-admin-section="categories"><i class="fa fa-tags"></i> Blog Categories</button>
                 <button class="admin-nav-link" data-admin-section="team"><i class="fa fa-users"></i> Team Management</button>
@@ -473,6 +475,84 @@
                 </div>
             </section>
 
+            <section class="admin-section" id="admin-section-seo" hidden>
+                <div class="admin-card">
+                    <h2>Page SEO</h2>
+                    <p>Manage static page metadata. Blog article SEO is managed in Blog Management; individual project SEO is managed in Project Publishing.</p>
+                    <p id="seoStatus" role="status" aria-live="polite"></p>
+                    <button id="seoReload" class="btn btn-outline-custom" type="button">Load SEO settings</button>
+                    <form id="seoForm" class="row g-3 mt-2">
+                        <div class="col-12"><label for="seoPath" class="form-label">Public page</label>
+                            <select id="seoPath" class="form-select" required>
+                                <option value="/">Homepage</option><option value="/about">About</option>
+                                <option value="/services">Services</option><option value="/planning">Planning</option>
+                                <option value="/approval-works">Approval Works</option><option value="/construction-works">Construction Works</option>
+                                <option value="/projects">Projects</option><option value="/blogs">Blogs</option>
+                                <option value="/pricing">Pricing</option><option value="/contact">Contact</option>
+                            </select>
+                        </div>
+                        <div class="col-12"><label for="seoTitle" class="form-label">SEO title</label>
+                            <input id="seoTitle" class="form-control" maxlength="200" required><small id="seoTitleCount"></small></div>
+                        <div class="col-12"><label for="seoDescription" class="form-label">Meta description</label>
+                            <textarea id="seoDescription" class="form-control" maxlength="2000" rows="3" required></textarea><small id="seoDescriptionCount"></small></div>
+                        <div class="col-12"><label for="seoCanonical" class="form-label">Canonical URL</label>
+                            <input id="seoCanonical" class="form-control" readonly></div>
+                        <div class="col-md-6"><label for="seoIndex" class="form-label">Indexing</label>
+                            <select id="seoIndex" class="form-select"><option value="index">Index</option><option value="noindex">No index</option></select></div>
+                        <div class="col-md-6"><label for="seoFollow" class="form-label">Links</label>
+                            <select id="seoFollow" class="form-select"><option value="follow">Follow</option><option value="nofollow">No follow</option></select></div>
+                        <div class="col-12"><label for="seoOgTitle" class="form-label">Open Graph title (optional)</label>
+                            <input id="seoOgTitle" class="form-control" maxlength="200"></div>
+                        <div class="col-12"><label for="seoOgDescription" class="form-label">Open Graph description (optional)</label>
+                            <textarea id="seoOgDescription" class="form-control" maxlength="2000" rows="2"></textarea></div>
+                        <div class="col-12"><label for="seoOgImage" class="form-label">Open Graph image HTTPS URL (optional)</label>
+                            <input id="seoOgImage" class="form-control" type="url" maxlength="2048"></div>
+                        <div class="col-12"><label for="seoMedia" class="form-label">Choose an existing blog image</label>
+                            <select id="seoMedia" class="form-select"><option value="">Use the URL above or the default logo</option></select>
+                            <button id="seoMediaLoad" class="btn btn-outline-custom btn-sm mt-2" type="button">Load existing images</button></div>
+                        <div class="col-12"><label for="seoTwitter" class="form-label">Twitter card</label>
+                            <select id="seoTwitter" class="form-select"><option value="summary">Summary</option><option value="summary_large_image">Large image</option></select></div>
+                        <div class="col-12 form-check ms-2"><input id="seoPublished" class="form-check-input" type="checkbox">
+                            <label for="seoPublished" class="form-check-label">Publish these SEO settings</label></div>
+                        <div class="col-12"><h3>Search result preview</h3><div id="seoPreviewUrl"></div>
+                            <strong id="seoPreviewTitle"></strong><p id="seoPreviewDescription"></p><p id="seoWarnings" role="status"></p></div>
+                        <div class="col-12"><button class="btn btn-primary-custom" type="submit">Save SEO settings</button></div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="admin-section" id="admin-section-project-publishing" hidden>
+                <div class="admin-card">
+                    <h2>Individual Project Pages</h2>
+                    <p>Existing project listings are unchanged. Individual pages are not created until explicitly published here.</p>
+                    <p id="projectPublishingStatus" role="status" aria-live="polite"></p>
+                    <button id="projectPublishingReload" class="btn btn-outline-custom" type="button">Load saved projects</button>
+                    <form id="projectPublishingForm" class="row g-3 mt-2">
+                        <div class="col-12">
+                            <label for="projectPublishingProject" class="form-label">Saved project</label>
+                            <select id="projectPublishingProject" class="form-select" required><option value="">Select a project</option></select>
+                        </div>
+                        <div class="col-12">
+                            <label for="projectPublishingSlug" class="form-label">URL slug</label>
+                            <input id="projectPublishingSlug" class="form-control" maxlength="200" pattern="[a-z0-9]+(-[a-z0-9]+)*" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="projectPublishingTitle" class="form-label">SEO title (optional)</label>
+                            <input id="projectPublishingTitle" class="form-control" maxlength="200">
+                        </div>
+                        <div class="col-12">
+                            <label for="projectPublishingDescription" class="form-label">SEO description (optional)</label>
+                            <textarea id="projectPublishingDescription" class="form-control" maxlength="2000" rows="3"></textarea>
+                        </div>
+                        <div class="col-12 form-check ms-2">
+                            <input id="projectPublishingPublished" class="form-check-input" type="checkbox">
+                            <label for="projectPublishingPublished" class="form-check-label">Publish individual page and include it in the sitemap</label>
+                        </div>
+                        <div class="col-12"><button class="btn btn-primary-custom" type="submit">Save publication settings</button></div>
+                    </form>
+                </div>
+            </section>
+
             <section class="admin-section" id="admin-section-projects" hidden>
                 <div class="admin-card">
                     <p id="projectsStatus" role="status" aria-live="polite"></p>
@@ -585,6 +665,6 @@
     </div>
 
     <script src="../assets/js/admin/auth-client.js?v=2"></script>
-    <script src="../assets/js/admin/dashboard-auth.js?v=14"></script>
+    <script src="../assets/js/admin/dashboard-auth.js?v=16"></script>
 </body>
 </html>

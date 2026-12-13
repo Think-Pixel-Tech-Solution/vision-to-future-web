@@ -60,7 +60,9 @@
             'hero-stats': 'Website Content',
             team: 'Team Management',
             pricing: 'Pricing Management',
-            projects: 'Projects Management'
+            projects: 'Projects Management',
+            'project-publishing': 'Project Publishing',
+            seo: 'SEO Management'
         };
         var title = titleMap[sectionId] || 'Admin Dashboard';
         var titleEl = byId('adminPageTitle');

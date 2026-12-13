@@ -13,6 +13,8 @@
         '../assets/js/blog/blog-admin.js?v=4',
         '../assets/js/admin/admin-unified.js?v=9',
         '../assets/js/admin/admin-shell.js?v=4',
+        '../assets/js/admin/project-publishing.js?v=1',
+        '../assets/js/admin/seo-management.js?v=1',
         '../assets/js/admin/admin-overview.js?v=1'
     ];
 
