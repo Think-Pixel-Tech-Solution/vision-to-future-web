@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /admin
+Disallow: /blog-preview
+Disallow: /api/
+
+Sitemap: https://vfassociates.com/sitemap.xml
