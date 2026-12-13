@@ -10,7 +10,7 @@ The admin signs in with `ADMIN_USERNAME` and a scrypt `ADMIN_PASSWORD_HASH`. Ses
 
 1. Run `node backend/utils/generate-admin-password-hash.js` in an interactive terminal. Enter and confirm a password of at least 12 UTF-8 bytes.
 2. Add the printed `ADMIN_PASSWORD_HASH` and your chosen `ADMIN_USERNAME` to `backend/.env`. Keep this file private. Set `SESSION_DURATION_HOURS` if the default of 24 hours is not suitable.
-3. Configure `ALLOWED_ORIGIN` to the exact frontend origin (for example `http://localhost:5500`). Start the backend and frontend as described below, and open `http://localhost:5500/admin/`.
+3. Configure `ALLOWED_ORIGIN` to the exact frontend origin (for example `http://localhost:5500`), or a comma-separated list of exact origins. Start the backend and frontend as described below, and open `http://localhost:5500/admin/`.
 
 The following routes are available:
 
@@ -19,6 +19,8 @@ The following routes are available:
 - `POST /api/auth/logout` revokes the cookie's session and clears the cookie, even for expired sessions.
 
 State-changing requests require the exact `Origin` and an `X-VTF-CSRF: 1` header; cross-origin requests must use credentials. Cookies are marked `Secure` when `NODE_ENV=production`. SameSite=Strict requires the frontend and API to be same-site; cross-site hosting needs a separate cookie and CSRF design. Configure `window.VTF_API_BASE_URL` before loading `auth-client.js` if the API is on a different origin.
+
+`ALLOWED_ORIGIN` takes precedence over `FRONTEND_URL`. Its comma-separated entries are trimmed, empty entries ignored, and origins compared exactly; do not include paths or trailing slashes. If `ALLOWED_ORIGIN` is absent or empty, `FRONTEND_URL` remains a single exact-origin fallback. Use separate environment-specific values rather than adding development origins to production.
 
 The standalone `/admin/login.html` page uses the existing authentication routes and dashboard gate. **Remember my username** saves only the username on that device after successful sign-in; it never stores a password or changes the server-configured session duration. Unchecking it removes the saved username. Password recovery is not configured, so no recovery link is displayed. The login visuals reuse the existing logo and architectural image, require no external fonts or animation libraries, and respect reduced-motion preferences. Run `node --test backend/tests/login-browser.test.js` for isolated browser coverage of valid/invalid login, network/service failures, duplicate submits, cookie persistence, logout/expired sessions, accessibility and responsive widths; this test does not write to Supabase or R2.
 
@@ -92,12 +94,12 @@ Blog categories and individual articles are saved immediately; **Save as Draft**
 
 Existing article slugs are preserved when editing titles. Draft table previews use the same local preview page as the editor, without publishing the draft. Replacing an unsaved article requires confirmation, and leaving or reloading the page warns about unsaved edits. During multi-file uploads, each completed file is attached immediately. If a later file fails, **Retry Upload** resumes the remaining files; already-uploaded files awaiting finalization are not uploaded again while the page remains open. Resetting the form discards this retry state. Finalization is idempotent and uses the existing upload-operation table: caught failures release the operation for retry, and an interrupted worker's lease can be recovered after ten minutes. Registered media is returned without copying over its permanent object again. No additional SQL migration is required for these recovery changes.
 
-**R2 CORS is required** for direct uploads and image cropping. In Cloudflare, open **R2 object storage → your bucket → Settings → CORS Policy → JSON** and add a rule like the following, replacing the example production origin with the exact frontend origin and retaining any existing rules your bucket needs. Origins must not end with `/`.
+**R2 CORS is required** for direct uploads and image cropping. In Cloudflare, open **R2 object storage → your bucket → Settings → CORS Policy → JSON** and add a rule like the following for the production frontend origins, retaining any existing rules your bucket needs. Origins must not end with `/`. For local development, separately add the exact local origins in use.
 
 ```json
 [
   {
-    "AllowedOrigins": ["http://localhost:5500", "https://your-frontend-domain.example"],
+    "AllowedOrigins": ["https://vfassociates.com", "https://www.vfassociates.com"],
     "AllowedMethods": ["GET", "PUT"],
     "AllowedHeaders": ["Content-Type"],
     "ExposeHeaders": ["ETag"],
@@ -172,4 +174,4 @@ Open <http://localhost:5500/contact.html> and submit the form. The local API ser
 
 ## Deployment
 
-For Vercel, configure the backend project Root Directory as `backend` and provide the backend environment variables in Vercel settings. Set `ALLOWED_ORIGIN` to the deployed frontend origin. If frontend and backend use different domains, set `window.VTF_API_BASE_URL` to the backend origin before loading `assets/js/public/main.js`. No DNS or deployment changes are part of this implementation.
+For Vercel, configure the backend project Root Directory as `backend` and provide the backend environment variables in Vercel settings. For the two production frontends, set `ALLOWED_ORIGIN=https://vfassociates.com,https://www.vfassociates.com`. No `FRONTEND_URL` is needed when `ALLOWED_ORIGIN` is set. The frontend Vercel rewrite proxies `/api/` to the backend; for direct cross-origin browser requests instead, set `window.VTF_API_BASE_URL` before loading the API clients and retain same-site hosting for admin cookies. No DNS or deployment changes are performed by the application.

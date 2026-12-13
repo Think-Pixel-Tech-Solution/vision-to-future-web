@@ -6,6 +6,7 @@ const {
 } = require('../../services/resend/email-service');
 const {createHash} = require('node:crypto');
 const {validatePopup} = require('../../utils/popup-enquiry');
+const {validateOrigin} = require('../../utils/allowed-origin');
 const popupRequests = new Map();
 const popupRates = new Map();
 
@@ -27,15 +28,15 @@ function respond(res, statusCode, payload) {
 
 function setCorsHeaders(req, res) {
     const origin = req.headers.origin;
-    const allowedOrigin = process.env.ALLOWED_ORIGIN || process.env.FRONTEND_URL;
+    const {matched} = validateOrigin(origin);
 
-    if (origin && (!allowedOrigin || origin !== allowedOrigin)) {
+    res.setHeader('Vary', 'Origin');
+    if (origin && !matched) {
         return false;
     }
 
     if (origin) {
-        res.setHeader('Access-Control-Allow-Origin', origin);
-        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Origin', matched);
     }
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');

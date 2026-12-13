@@ -51,7 +51,7 @@ test('existing enquiry API preserves contact flow and sends popup email only aft
         }};}
     }}};
     const handler = require('../api/enquiries');
-    process.env.ALLOWED_ORIGIN='http://localhost:5500';
+    process.env.ALLOWED_ORIGIN='https://vfassociates.com, https://www.vfassociates.com, http://localhost:5500';
     process.env.RESEND_API_KEY='isolated-test';
     process.env.RESEND_FROM_EMAIL='from@example.test';
     process.env.ENQUIRY_RECEIVER_EMAIL='company@example.test';
@@ -59,12 +59,25 @@ test('existing enquiry API preserves contact flow and sends popup email only aft
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     t.after(()=>server.close());
     const url='http://127.0.0.1:'+server.address().port;
-    const post=body=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Origin:process.env.ALLOWED_ORIGIN},body:JSON.stringify(body)});
+    const post=(body, origin='http://localhost:5500')=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify(body)});
     const legacy={name:'Customer',city:'Madurai',email:'customer@gmail.com',phone:'1234567',service:'Planning',message:'Old form unchanged'};
     assert.equal((await post(legacy)).status,200);
     assert.equal(calls[0].payload.subject,'New website enquiry - Vision To Future');
     assert.ok(calls[0].payload.html.includes('website contact form'));
     assert.equal(calls[0].options,undefined);
+    for (const origin of ['https://vfassociates.com','https://www.vfassociates.com']) {
+        const result = await post(legacy, origin);
+        assert.equal(result.status, 200);
+        assert.equal(result.headers.get('access-control-allow-origin'), origin);
+        assert.equal(calls.at(-1).payload.subject, 'New website enquiry - Vision To Future');
+    }
+    const noOrigin = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(legacy)});
+    assert.equal(noOrigin.status, 200);
+    assert.equal(noOrigin.headers.get('access-control-allow-origin'), null);
+    assert.equal(calls.at(-1).payload.subject, 'New website enquiry - Vision To Future');
+    const deniedBefore = calls.length;
+    assert.equal((await post(legacy, 'https://vfassociates.com.evil.example')).status, 403);
+    assert.equal(calls.length, deniedBefore);
     const body=valid(),before=calls.length;
     const responses=await Promise.all([post(body),post(body)]);
     assert.deepEqual(responses.map(r=>r.status),[200,200]);

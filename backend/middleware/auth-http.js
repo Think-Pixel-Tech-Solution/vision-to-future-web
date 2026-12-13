@@ -1,5 +1,7 @@
 'use strict';
 
+const { validateOrigin } = require('../utils/allowed-origin');
+
 const MAX_BODY_BYTES = 4096;
 
 function respond(res, status, payload, cacheControl = 'no-store') {
@@ -20,15 +22,15 @@ function respondPublic(req, res, payload) {
 
 function prepare(req, res, method) {
     res.setHeader('Cache-Control', 'no-store');
-    const allowed = process.env.ALLOWED_ORIGIN || process.env.FRONTEND_URL;
     const origin = req.headers.origin;
+    const { configured, matched } = validateOrigin(origin);
     res.setHeader('Vary', 'Origin');
-    if (!allowed || (origin && origin !== allowed)) {
+    if (!configured || (origin && !matched)) {
         respond(res, 403, { error: 'Request origin is not allowed.' });
         return false;
     }
     if (origin) {
-        res.setHeader('Access-Control-Allow-Origin', allowed);
+        res.setHeader('Access-Control-Allow-Origin', matched);
         res.setHeader('Access-Control-Allow-Credentials', 'true');
     }
     res.setHeader('Access-Control-Allow-Methods', method + ', OPTIONS');
@@ -47,7 +49,7 @@ function prepare(req, res, method) {
         respond(res, 405, { error: 'Method not allowed.' });
         return false;
     }
-    if (method !== 'GET' && (origin !== allowed || req.headers['x-vtf-csrf'] !== '1')) {
+    if (method !== 'GET' && (!matched || req.headers['x-vtf-csrf'] !== '1')) {
         respond(res, 403, { error: 'Request origin or security header is invalid.' });
         return false;
     }
