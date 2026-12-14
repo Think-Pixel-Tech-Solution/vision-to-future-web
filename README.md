@@ -6,7 +6,7 @@ Vision To Future is a responsive website and lightweight content-management syst
 
 ### Public website
 
-- Company, service and project information pages: Home, About, Services, Planning, Approval Works, Construction Works, Projects, Blogs and Contact.
+- Company, service and project information pages: Home, About, Planning, Approval Works, Construction Works, Projects, Blogs and Contact. The home page provides the service overview.
 - Responsive layouts, image/video assets, navigation, motion effects and reduced-motion support.
 - A multi-step project-enquiry popup and contact form. Both send validated notifications through Resend; enquiries are not stored in a database.
 - Public project, team, pricing, homepage-statistics and published-blog data served by the backend.
@@ -29,7 +29,7 @@ The homepage loads its project, blog and pricing data as those sections approach
 
 ## Search metadata
 
-The ten public static pages contain titles, descriptions, canonical URLs, social metadata and structured data in their HTML. A frontend Vercel function renders published blog pages using the blog editor's SEO title and description when present, with fallbacks to the article title and summary. It uses only the existing public blog API; unavailable or unpublished articles return an error rather than draft content. The function and routing require verification on a Vercel preview deployment before production use. A simple static server still serves the JavaScript-rendered blog template and does not exercise Vercel routing.
+The nine public static pages contain titles, descriptions, canonical URLs, social metadata and structured data in their HTML. A frontend Vercel function renders published blog pages using the blog editor's SEO title and description when present, with fallbacks to the article title and summary. It uses only the existing public blog API; unavailable or unpublished articles return an error rather than draft content. The function and routing require verification on a Vercel preview deployment before production use. A simple static server still serves the JavaScript-rendered blog template and does not exercise Vercel routing.
 
 The sitemap at `/sitemap.xml` includes the public static pages, published blogs and explicitly published project pages. Existing projects stay in the public listing but have no individual page until an administrator publishes one using **Project Publishing**. These settings are separate from project lifecycle status. SEO administration for static pages is not yet implemented. No new environment variables are required.
 

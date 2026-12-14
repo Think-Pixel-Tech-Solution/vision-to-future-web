@@ -195,6 +195,17 @@ img { max-width: 100%; height: auto; }
     aspect-ratio: 370 / 254;
     object-fit: cover;
 }
+.summary-card-media video.summary-card-video-contain {
+    object-fit: contain;
+    background: #000;
+}
+#services-summary .summary-card-media {
+    aspect-ratio: 16 / 9;
+}
+#services-summary .summary-card-media video {
+    height: 100%;
+    aspect-ratio: auto;
+}
 .summary-card:hover .summary-card-media img,
 .summary-card:focus .summary-card-media img {
     transform: scale(1.08);

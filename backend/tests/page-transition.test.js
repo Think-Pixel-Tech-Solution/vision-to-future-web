@@ -12,7 +12,7 @@ const root = path.join(__dirname, '../../frontend');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('public pages use a single CSS transition and only the homepage has a logo loader', () => {
-    for (const page of ['index.html', 'about.html', 'services.html', 'planning.html',
+    for (const page of ['index.html', 'about.html', 'planning.html',
         'approval-works.html', 'construction-works.html', 'projects.html', 'blogs.html',
         'blog-details.html', 'contact.html', 'pricing.html']) {
         const html = read(page);
@@ -413,9 +413,9 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await ready('about.html');
         await evaluate("document.querySelector('#mainMenu a[href=\"index.html\"]').click()");
         await ready('index.html');
-        for (const page of ['services.html', 'projects.html', 'blogs.html', 'contact.html']) {
-            if (page === 'services.html') {
-                await evaluate("document.querySelector('a.summary-section-link[href=\"services.html\"]').focus()");
+        for (const page of ['planning.html', 'projects.html', 'blogs.html', 'contact.html']) {
+            if (page === 'planning.html') {
+                await evaluate("document.querySelector('a.summary-card[href=\"planning.html\"]').focus()");
                 await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
                 await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
             } else await evaluate(`document.querySelector('a[href="${page}"]').click()`);
@@ -426,7 +426,7 @@ test('public navigation remains visible across pages, history and refresh', { ti
         await send('Page.reload');
         await waitFor("Boolean(document.querySelector('#logoLoader:not([hidden])'))");
         await ready('index.html');
-        for (const page of ['services.html', 'projects.html', 'blogs.html', 'contact.html']) {
+        for (const page of ['planning.html', 'projects.html', 'blogs.html', 'contact.html']) {
             await evaluate(`document.querySelector('a[href="${page}"]').click()`);
             await ready(page);
         }

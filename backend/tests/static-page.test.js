@@ -28,6 +28,7 @@ test('static renderer applies published SEO settings without duplicate tags', as
     rows = [];
     assert.match(await (await request('?seo_page=%2Fabout')).text(), /<title>About Vision To Future/);
     assert.equal((await request('?seo_page=%2Fadmin')).status, 404);
+    assert.equal((await request('?seo_page=%2Fservices')).status, 404);
     assert.equal((await request('?seo_page=%2Fabout', 'HEAD')).status, 200);
     assert.equal((await request('?seo_page=%2Fabout', 'POST')).status, 405);
 });

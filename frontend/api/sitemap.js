@@ -4,7 +4,7 @@ const SITE = 'https://vfassociates.com';
 const BLOGS_API = 'https://api.vfassociates.com/api/blogs?public=1';
 const PROJECTS_API = 'https://api.vfassociates.com/api/projects?publication=1&public=1';
 const SEO_API = 'https://api.vfassociates.com/api/homepage-stats?seo=1&public=1';
-const PAGES = ['/', '/about', '/services', '/planning', '/approval-works',
+const PAGES = ['/', '/about', '/planning', '/approval-works',
     '/construction-works', '/projects', '/blogs', '/pricing', '/contact'];
 
 function escapeXml(value) {
@@ -25,11 +25,13 @@ function generateSitemap(posts, projects, settings) {
     const excluded = new Set();
     const settingsSeen = new Set();
     for (const setting of settings) {
-        if (!setting || setting.published !== true || !PAGES.includes(setting.page_path) ||
+        if (!setting || setting.published !== true ||
+            (!PAGES.includes(setting.page_path) && setting.page_path !== '/services') ||
             settingsSeen.has(setting.page_path) ||
             !['index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow'].includes(setting.robots_directive))
             throw new Error('Invalid public SEO settings.');
         settingsSeen.add(setting.page_path);
+        if (setting.page_path === '/services') continue;
         if (setting.robots_directive.startsWith('noindex')) excluded.add(setting.page_path);
     }
     const entries = PAGES.filter(path => !excluded.has(path)).map(path => entry(SITE + path));

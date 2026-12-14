@@ -2,7 +2,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const pages = Object.freeze({
-    '/': 'index.html', '/about': 'about.html', '/services': 'services.html', '/planning': 'planning.html',
+    '/': 'index.html', '/about': 'about.html', '/planning': 'planning.html',
     '/approval-works': 'approval-works.html', '/construction-works': 'construction-works.html',
     '/projects': 'projects.html', '/blogs': 'blogs.html', '/pricing': 'pricing.html', '/contact': 'contact.html'
 });

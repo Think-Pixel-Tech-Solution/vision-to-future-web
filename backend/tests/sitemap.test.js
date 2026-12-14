@@ -42,7 +42,7 @@ test('sitemap returns canonical clean public URLs and published blog modificatio
     assert.match(result.headers.get('content-type'), /^application\/xml\b/);
     const xml = await result.text();
     const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-    assert.equal(locations.length, 13);
+    assert.equal(locations.length, 12);
     assert.equal(new Set(locations).size, locations.length);
     for (const location of locations) {
         const url = new URL(location);
@@ -52,6 +52,7 @@ test('sitemap returns canonical clean public URLs and published blog modificatio
     assert.ok(locations.includes('https://vfassociates.com/blog-details?slug=first-post'));
     assert.ok(locations.includes('https://vfassociates.com/blog-details?slug=another-post'));
     assert.ok(locations.includes('https://vfassociates.com/project?slug=public-project'));
+    assert.ok(!locations.includes('https://vfassociates.com/services'));
     assert.doesNotMatch(xml, /draft-project/);
     assert.doesNotMatch(xml, /secret-draft/);
     assert.match(xml, /<lastmod>2025-02-01T04:30:00\.000Z<\/lastmod>/);
@@ -69,6 +70,14 @@ test('sitemap excludes published noindex settings', async t => {
     const result = await request();
     assert.equal(result.status, 200);
     assert.doesNotMatch(await result.text(), /<loc>https:\/\/vfassociates\.com\/about<\/loc>/);
+});
+
+test('sitemap ignores previously published services SEO settings', async t => {
+    const request = await serve(t, { ok: true, json: async () => [] }, undefined,
+        { ok: true, json: async () => [{ page_path: '/services', published: true, robots_directive: 'index, follow' }] });
+    const result = await request();
+    assert.equal(result.status, 200);
+    assert.doesNotMatch(await result.text(), /<loc>https:\/\/vfassociates\.com\/services<\/loc>/);
 });
 
 test('sitemap includes projects even when no blogs are published', async t => {
@@ -115,6 +124,11 @@ test('sitemap rejects malformed slugs, timestamps and duplicate published URLs',
 
 test('Vercel routes sitemap separately while retaining the backend rewrite and robots directives', () => {
     const config = JSON.parse(fs.readFileSync(path.join(frontend, 'vercel.json'), 'utf8'));
+    const legacyServices = config.routes.find(route => route.headers && route.headers.Location === '/#services-summary');
+    assert.ok(legacyServices);
+    assert.equal(legacyServices.status, 308);
+    assert.match('/services', new RegExp(legacyServices.src));
+    assert.match('/services.html', new RegExp(legacyServices.src));
     assert.deepEqual(config.rewrites[0], { source: '/sitemap.xml', destination: '/api/sitemap' });
     assert.ok(config.rewrites.some(route => route.source === '/api/:path*' && route.destination === 'https://api.vfassociates.com/api/:path*'));
     const robots = fs.readFileSync(path.join(frontend, 'robots.txt'), 'utf8');

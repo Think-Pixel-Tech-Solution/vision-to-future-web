@@ -15,7 +15,7 @@
   "routes": [
     { "src": "^/$", "dest": "/api/static-page?seo_page=%2F" },
     { "src": "^/about$", "dest": "/api/static-page?seo_page=%2Fabout" },
-    { "src": "^/services$", "dest": "/api/static-page?seo_page=%2Fservices" },
+    { "src": "^/services(?:\\.html)?/?$", "status": 308, "headers": { "Location": "/#services-summary" } },
     { "src": "^/planning$", "dest": "/api/static-page?seo_page=%2Fplanning" },
     { "src": "^/approval-works$", "dest": "/api/static-page?seo_page=%2Fapproval-works" },
     { "src": "^/construction-works$", "dest": "/api/static-page?seo_page=%2Fconstruction-works" },

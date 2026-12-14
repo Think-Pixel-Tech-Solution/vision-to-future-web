@@ -9,7 +9,6 @@ const frontend = path.join(__dirname, '../../frontend');
 const routes = {
     'index.html': '/',
     'about.html': '/about',
-    'services.html': '/services',
     'planning.html': '/planning',
     'approval-works.html': '/approval-works',
     'construction-works.html': '/construction-works',

@@ -106,7 +106,7 @@ test('shared enquiry popup supports session entry, every quote, validation, safe
     await send('Network.setBlockedURLs',{urls:['https://*']});
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
-    await send('Page.navigate',{url:origin+'/services.html'});await waitFor(open);
+    await send('Page.navigate',{url:origin+'/approval-works.html'});await waitFor(open);
     assert.equal(await evaluate("sessionStorage.getItem('vtf_project_enquiry_seen_v1')"),'1');
     assert.equal(await evaluate("document.body.style.overflow"),'hidden');
     assert.equal(await evaluate("document.querySelectorAll('#vtf-project-enquiry').length"),1);
@@ -208,7 +208,7 @@ test('shared enquiry popup supports session entry, every quote, validation, safe
     assert.equal(await evaluate("document.getElementById('vtf-project-enquiry').classList.contains('ep-closing')"),true);
     await waitFor(closed);
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
-    for(const page of ['index','about','services','planning','approval-works','construction-works','projects','contact','blogs','blog-details']) {
+    for(const page of ['index','about','planning','approval-works','construction-works','projects','contact','blogs','blog-details']) {
         await send('Page.navigate',{url:origin+'/'+page+'.html'});await waitFor("!!window.VTFEnquiryPopup");
         assert.equal(await evaluate(open),false,page+' session dismissal survives navigation');
         const buttons=await evaluate(`Array.from(document.querySelectorAll('a,button')).filter(b=>/\\bget\\s+(?:(?:a|free)\\s+)*(?:quote)\\b/i.test(b.textContent)).length`);
@@ -226,7 +226,7 @@ test('shared enquiry popup supports session entry, every quote, validation, safe
     assert.equal(requests.at(-1).kind,undefined,'legacy contact uses its unchanged payload');
     await click('.enquiry-dialog-action');
     await evaluate("sessionStorage.removeItem('vtf_project_enquiry_seen_v1')");
-    await send('Page.navigate',{url:origin+'/services.html'});await waitFor(open);
+    await send('Page.navigate',{url:origin+'/approval-works.html'});await waitFor(open);
     await journey();await submit();await waitFor("!document.querySelector('.ep-success').hidden");
     assert.equal(requests.at(-1).source,'Website Enquiry Popup');
     const successAt=Date.now();
