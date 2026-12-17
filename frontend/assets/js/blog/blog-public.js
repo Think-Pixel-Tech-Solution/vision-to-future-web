@@ -59,15 +59,10 @@
     }
 
     function renderCard(post, mediaSrc, categoryName) {
-        var isVideo = post.featuredMedia && post.featuredMedia.type === 'video';
         var imageCount = Array.isArray(post.additionalMedia) ? post.additionalMedia.length : 0;
         var videoCount = Array.isArray(post.videoMedia) ? post.videoMedia.length : 0;
-        var mediaHTML = mediaSrc
-            ? (
-                isVideo
-                    ? '<video class="blog-card-media" data-card-preview muted playsinline preload="none"><source src="' + escapeHTML(mediaSrc) + '"></video>'
-                    : '<img class="blog-card-media" src="' + escapeHTML(mediaSrc) + '" alt="' + escapeHTML(post.title) + '">'
-            )
+        var mediaHTML = mediaSrc && post.featuredMedia && post.featuredMedia.type === 'image'
+            ? '<img class="blog-card-media" src="' + escapeHTML(mediaSrc) + '" alt="' + escapeHTML(post.title) + '">'
             : '<div class="blog-card-media blog-card-media--empty"><i class="fa fa-newspaper-o" aria-hidden="true"></i></div>';
 
         return (
@@ -344,10 +339,11 @@
         startAutoplay();
     }
 
-    function renderDetailMedia(containerId, mediaList, type) {
+    function renderDetailMedia(containerId, mediaList, type, inlineMedia) {
         var root = document.getElementById(containerId);
         if (!root) return Promise.resolve();
-        if (!mediaList || !mediaList.length) {
+        inlineMedia = inlineMedia || [];
+        if (!mediaList.length && !inlineMedia.length) {
             root.innerHTML = '';
             return Promise.resolve();
         }
@@ -355,14 +351,35 @@
             return mediaURL(media).then(function (src) {
                 if (!src) return '';
                 if (type === 'video') {
-                    return '<article class="media-3d-item"><video muted playsinline preload="metadata"><source src="' + escapeHTML(src) + '"></video></article>';
+                    return '<div class="blog-detail-video"><video controls playsinline preload="metadata"><source src="' + escapeHTML(src) + '"></video></div>';
                 }
                 return '<article class="media-3d-item"><img src="' + escapeHTML(src) + '" alt=""></article>';
             });
         })).then(function (items) {
+            inlineMedia.forEach(function (element) {
+                if (type === 'video') {
+                    element.controls = true;
+                    element.removeAttribute('muted');
+                    element.setAttribute('playsinline', '');
+                    element.removeAttribute('autoplay');
+                    element.removeAttribute('loop');
+                }
+                items.push('<div class="' + (type === 'video' ? 'blog-detail-video' : 'media-3d-item') + '">' +
+                    element.outerHTML + '</div>');
+            });
             var validItems = items.filter(Boolean);
             if (!validItems.length) {
                 root.innerHTML = '';
+                return;
+            }
+            if (type === 'video') {
+                root.innerHTML = '<h2 class="blog-detail-moments-title">Video Moments</h2>' +
+                    '<div class="blog-video-grid">' + validItems.join('') + '</div>';
+                root.querySelectorAll('video').forEach(function (video) {
+                    video.muted = false;
+                    video.volume = 1;
+                });
+                if (window.VTFBlogGallery) window.VTFBlogGallery.enhanceVideos(root);
                 return;
             }
             root.innerHTML =
@@ -373,6 +390,7 @@
                     '<button type="button" class="media-3d-nav media-3d-nav--next" data-carousel-nav="next" aria-label="Next media"><i class="fa fa-angle-right" aria-hidden="true"></i></button>' +
                 '</div>';
             setupMedia3DCarousel(root.querySelector('.media-3d-carousel'), type);
+            if (window.VTFBlogGallery) window.VTFBlogGallery.enhance(root);
         });
     }
 
@@ -390,31 +408,41 @@
 
         updateDetailSEO(blog);
         titleEl.textContent = blog.title;
+        var description = document.getElementById('blogDetailDescription');
+        if (description) {
+            description.textContent = blog.shortDescription || '';
+            description.hidden = !blog.shortDescription;
+        }
         document.getElementById('blogDetailMeta').innerHTML =
             '<span class="blog-chip">' + escapeHTML(getCategoryName(blog.categoryId, categories)) + '</span>' +
             '<span><i class="fa fa-user-o" aria-hidden="true"></i> ' + escapeHTML(blog.author || 'Vision To Future Team') + '</span>' +
             '<span><i class="fa fa-calendar" aria-hidden="true"></i> ' + formatDate(blog.publishedAt || blog.updatedAt || blog.createdAt) + '</span>';
-        document.getElementById('blogDetailContent').innerHTML = blog.contentHtml || '';
+        var content = document.getElementById('blogDetailContent');
+        content.innerHTML = blog.contentHtml || '';
+        var inlineImages = Array.prototype.slice.call(content.querySelectorAll('img'));
+        var inlineVideos = Array.prototype.slice.call(content.querySelectorAll('video'));
+        inlineImages.concat(inlineVideos).forEach(function (element) { element.remove(); });
 
         var featured = mediaURL(blog.featuredMedia).then(function (src) {
             var root = document.getElementById('blogDetailFeaturedMedia');
             if (!root) return;
-            if (!src) {
+            if (!src || !blog.featuredMedia || blog.featuredMedia.type !== 'image') {
                 root.innerHTML = '';
+                root.hidden = true;
                 return;
             }
-            if (blog.featuredMedia && blog.featuredMedia.type === 'video') {
-                root.innerHTML = '<video controls preload="metadata"><source src="' + escapeHTML(src) + '"></video>';
-            } else {
-                root.innerHTML = '<img src="' + escapeHTML(src) + '" alt="' + escapeHTML(blog.title) + '">';
-            }
+            root.innerHTML = '<img src="' + escapeHTML(src) + '" alt="' + escapeHTML(blog.title) + '">';
             root.hidden = false;
             document.getElementById('blogDetailIntro').classList.add('has-featured');
         });
 
-        renderDetailMedia('blogDetailImageGallery', blog.additionalMedia || [], 'image');
-        renderDetailMedia('blogDetailVideos', blog.videoMedia || [], 'video');
-        return featured;
+        var videos = (blog.videoMedia || []).slice();
+        if (blog.featuredMedia && blog.featuredMedia.type === 'video') videos.unshift(blog.featuredMedia);
+        return Promise.all([
+            featured,
+            renderDetailMedia('blogDetailImageGallery', blog.additionalMedia || [], 'image', inlineImages),
+            renderDetailMedia('blogDetailVideos', videos, 'video', inlineVideos)
+        ]);
     }
 
     document.addEventListener('DOMContentLoaded', function () {

@@ -14,7 +14,7 @@ async function render(post) {
     const headChildren = [];
     for (const id of ['blogDetailTitle', 'blogDetailMeta', 'blogDetailContent', 'blogDetailFeaturedMedia',
         'blogDetailIntro', 'blogDetailImageGallery', 'blogDetailVideos']) {
-        nodes.set(id, { innerHTML: '', textContent: '', hidden: false, classList: { add() {} } });
+        nodes.set(id, { innerHTML: '', textContent: '', hidden: false, classList: { add() {} }, querySelectorAll: () => [] });
     }
     const description = { tag: 'meta', attributes: { name: 'description', content: 'generic' },
         setAttribute(name, value) { this.attributes[name] = value; } };

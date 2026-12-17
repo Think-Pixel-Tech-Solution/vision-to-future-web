@@ -26,13 +26,13 @@
                 eyebrow: 'VISION TO FUTURE · PLANNERS & DEVELOPERS · SINCE 2016',
                 first: 'The Address To Your',
                 second: 'new Life Style.',
-                description: 'From concept to completion, we deliver construction and interior design with quality, precision and care.'
+                description: 'From Concept to Completion, We Deliver Construction and Interior Design with Quality, Precision and Care.'
             },
             {
                 eyebrow: 'PLAN · DESIGN · BUILD',
                 first: 'The Address To Your',
                 second: 'new Life Style.',
-                description: 'Thoughtful planning, expert craftsmanship and dependable project delivery make your ideas lasting realities.'
+                description: 'Thoughtful Planning, Expert Craftsmanship and Dependable Project Delivery Make Your Ideas Lasting Realities.'
             }
         ];
 

@@ -26,7 +26,8 @@ function valid(post) {
         Object.keys(m).every(k => ['id','media_asset_id','role','type'].includes(k)) &&
         (m.id === null || typeof m.id === 'string' && uuid.test(m.id)) &&
         (m.media_asset_id === null ? Boolean(m.id) : typeof m.media_asset_id === 'string' && uuid.test(m.media_asset_id)) &&
-        ['featured','image','video'].includes(m.role) && ['image','video'].includes(m.type));
+        ['featured','image','video'].includes(m.role) && ['image','video'].includes(m.type) &&
+        (m.role !== 'featured' || m.type === 'image'));
 }
 function publicPost(p) {
     return {
@@ -68,7 +69,12 @@ module.exports = async function blogs(req, res) {
         }
         const { data,error } = await db.rpc('blog_change',{p_action:body.action,p_post:body.post,p_version:body.version});
         if (error && error.code === '40001') return respond(res,409,{error:'Blogs changed elsewhere. Copy your edits and reload before saving.'});
-        if (error && error.code === '23505') return respond(res,409,{error:'This blog slug is already in use.'});
+        if (error && error.code === '23505') {
+            const slugConflict = error.message === 'Slug already exists' ||
+                error.message === 'duplicate key value violates unique constraint "blog_posts_slug_key"';
+            return respond(res,409,{error:slugConflict ? 'This blog slug is already in use.' :
+                'The blog or media conflicts with an existing record. Your edits have not been saved. Ask your administrator to check the blog media replacement migration.'});
+        }
         if (error && ['22023','22P02','23503'].includes(error.code)) return respond(res,400,{error:'Invalid or unavailable blog details.'});
         if (error) throw error;
         return respond(res,200,data);

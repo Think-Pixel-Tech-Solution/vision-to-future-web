@@ -8,6 +8,7 @@ const r2 = require('../services/cloudflare/r2-client');
 const signer = require('@aws-sdk/s3-request-presigner');
 const { HeadObjectCommand, GetObjectCommand, CopyObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 let operation, asset, failCopy = false, failInsert = false, failMark = false, calls = [];
+let fileBytes = Buffer.from('89504e470d0a1a0a00000000','hex');
 const assets = new Map();
 client.createBackendClient = () => ({
     from: name => {
@@ -45,13 +46,19 @@ r2.createR2Client = () => ({bucket:'bucket',publicBaseUrl:'https://media.example
     send:async command => {
         calls.push(command);
         if (command instanceof HeadObjectCommand) return { ContentLength:12, ContentType:'image/png', ETag:'"etag"' };
-        if (command instanceof GetObjectCommand) return { Body:{transformToByteArray:async () => Buffer.from('89504e470d0a1a0a00000000','hex')} };
-        if (command instanceof CopyObjectCommand && failCopy) throw new Error('R2 failure');
+        if (command instanceof GetObjectCommand) return { Body:{transformToByteArray:async () => fileBytes} };
+        if (command instanceof CopyObjectCommand && failCopy) {
+            throw Object.assign(new Error('Sensitive upstream URL https://private.example/?signature=secret'), {
+                name:'AccessDenied', code:'AccessDenied', $metadata:{httpStatusCode:403}
+            });
+        }
         return {};
     },destroy() {}
 }});
 const handler = require('../api/blog-media');
 test('direct media upload stages, validates, copies and registers immutable media', async t => {
+    const logs = [];
+    t.mock.method(console, 'error', (...args) => logs.push(args));
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';
     const server = http.createServer((req,res) => handler(req,res));
     await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
@@ -76,7 +83,14 @@ test('direct media upload stages, validates, copies and registers immutable medi
     assert.equal(copies(),beforeRepeat,'lost successful response must not recopy registered media');
     failCopy = true;
     const retry = await post({action:'prepare',type:'image/png',size:12});
-    assert.equal((await post({action:'complete',id:retry.body.id,type:'image/png',size:12})).status,503);
+    const failed = await post({action:'complete',id:retry.body.id,type:'image/png',size:12});
+    assert.equal(failed.status,503);
+    assert.match(failed.body.reference,/^[0-9a-f-]{36}$/);
+    assert.equal(logs.at(-1)[1].reference,failed.body.reference);
+    assert.equal(logs.at(-1)[1].stage,'copy-upload');
+    assert.equal(logs.at(-1)[1].code,'AccessDenied');
+    assert.equal(logs.at(-1)[1].status,403);
+    assert.doesNotMatch(JSON.stringify(logs) + JSON.stringify(failed.body),/signature|secret|private\.example/);
     assert.equal(operation.status,'pending');
     failCopy = false;
     assert.equal((await post({action:'complete',id:retry.body.id,type:'image/png',size:12})).status,201);
@@ -85,6 +99,7 @@ test('direct media upload stages, validates, copies and registers immutable medi
     const metadataBody = {action:'complete',id:metadata.body.id,type:'image/png',size:12};
     failInsert = true;
     assert.equal((await post(metadataBody)).status,503);
+    assert.equal(logs.at(-1)[1].stage,'register-media');
     assert.equal(operation.status,'pending');
     failInsert = false;
     assert.equal((await post(metadataBody)).status,201);
@@ -93,6 +108,7 @@ test('direct media upload stages, validates, copies and registers immutable medi
     const markingBody = {action:'complete',id:marking.body.id,type:'image/png',size:12};
     failMark = true;
     assert.equal((await post(markingBody)).status,503);
+    assert.equal(logs.at(-1)[1].stage,'complete-upload-operation');
     const beforeMarkRetry = copies();
     failMark = false;
     assert.equal((await post(markingBody)).status,201);
@@ -108,4 +124,21 @@ test('direct media upload stages, validates, copies and registers immutable medi
     assert.equal((await post(interruptedBody)).status,201,'expired worker can be recovered');
     assets.delete(interrupted.body.id);
     assert.equal((await post(interruptedBody)).status,409,'deleted media must not be resurrected');
+
+    for (const [bytes, detected] of [
+        [Buffer.from('GIF89a'), 'image/gif'],
+        [Buffer.alloc(0), 'unknown']
+    ]) {
+        const invalid = await post({action:'prepare',type:'image/png',size:12});
+        fileBytes = bytes;
+        const beforeInvalid = copies();
+        assert.equal((await post({action:'complete',id:invalid.body.id,type:'image/png',size:12})).status,422);
+        assert.equal(logs.at(-1)[1].stage,'verify-upload-content');
+        assert.equal(logs.at(-1)[1].code,'INVALID_MEDIA_SIGNATURE');
+        assert.equal(logs.at(-1)[1].expectedType,'image/png');
+        assert.equal(logs.at(-1)[1].detectedType,detected);
+        assert.equal(logs.at(-1)[1].bytesRead,bytes.length);
+        assert.equal(copies(),beforeInvalid,'invalid content must not be copied');
+        assert.equal(operation.status,'pending');
+    }
 });

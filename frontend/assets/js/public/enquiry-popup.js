@@ -49,14 +49,14 @@
         dialog.innerHTML = '<div class="ep-close-wrap"><button class="ep-close" type="button" aria-label="Close enquiry">&times;</button></div>' +
             '<div class="ep-layout"><section class="ep-panel">' +
             '<header class="ep-header"><p class="ep-eyebrow">BUILD SOMETHING EXTRAORDINARY</p><h2 id="ep-title">Start Your Project</h2>' +
-            '<p>Answer a few quick questions and our team will get in touch with you.</p></header>' +
+            '<p>Answer a Few Quick Questions and Our Team Will Get in Touch with You.</p></header>' +
             '<div class="ep-progress"><span id="ep-step-label"></span><div role="progressbar" aria-label="Enquiry progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><span></span></div></div>' +
             '<form id="ep-form" novalidate><div class="ep-question"></div><div class="ep-honey" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
             '<p class="ep-submit-error" role="alert"></p><footer class="ep-actions"><button class="ep-back" type="button">Back</button>' +
             '<button class="ep-next" type="submit">Next <span aria-hidden="true">&rarr;</span></button></footer></form>' +
             '<div class="ep-success" hidden><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" pathLength="100"/>' +
             '<path d="M24 40l11 11 22-23" pathLength="100"/></svg><h3>Thank You for Contacting Us!</h3>' +
-            '<p>Your project enquiry has been successfully submitted. Our team will get in touch with you shortly.</p>' +
+            '<p>Your Project Enquiry Has Been Successfully Submitted. Our Team Will Get in Touch with You Shortly.</p>' +
             '<button class="ep-next ep-done" type="button">Close</button></div></section></div>';
         document.body.appendChild(dialog);
         var form = dialog.querySelector('form'), question = dialog.querySelector('.ep-question');
@@ -96,7 +96,7 @@
         function render(direction) {
             window.clearTimeout(animationTimer);
             var headings = ["First, what's your name?", 'Where is your project located?', 'How can we reach you?', 'Which service are you looking for?', 'Which specific service do you need?'];
-            var subtitles = ["Let's get to know you.", 'Tell us where you are planning your project.', 'Provide your contact details so our team can connect with you.', 'Select the main service you need.', 'Choose the service that best matches your requirements.'];
+            var subtitles = ["Let's Get to Know You.", 'Tell Us Where You Are Planning Your Project.', 'Provide Your Contact Details So Our Team Can Connect with You.', 'Select the Main Service You Need.', 'Choose the Service That Best Matches Your Requirements.'];
             var content = '<h3 tabindex="-1">' + headings[step-1] + '</h3><p class="ep-subtitle">' + subtitles[step-1] + '</p>';
             if (step === 1) content += field('name','Full Name','Enter your full name');
             if (step === 2) content += field('city','Project Location','Enter your city, area or project location');

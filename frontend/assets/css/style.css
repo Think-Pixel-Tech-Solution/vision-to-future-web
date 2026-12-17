@@ -2777,6 +2777,49 @@ body:not(.admin-page) .btn-primary-custom:focus-visible,
     .blog-detail-gallery,
     .blog-detail-videos {
         margin-top: 16px;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .blog-detail-videos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-start;
+    }
+    .blog-detail-video {
+        display: contents;
+    }
+    .blog-detail-video video {
+        min-width: 0;
+        flex: 0 1 auto;
+        padding: 10px;
+        border: 1px solid #dfe7f3;
+        border-radius: 14px;
+        background: #f3f6fb;
+        box-shadow: 0 4px 14px rgba(0, 34, 90, .08);
+    }
+    .blog-detail-video video,
+    .blog-detail-content video {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: 400px;
+        object-fit: contain;
+        transform: none;
+        animation: none;
+        transition: none;
+        filter: none;
+    }
+    .blog-detail-video video {
+        max-width: min(100%, 500px);
+    }
+    .blog-detail-content {
+        min-width: 0;
+    }
+    .blog-detail-content img {
+        max-width: 100%;
+        height: auto;
     }
     .blog-detail-moments-title {
         margin: 32px 0 14px;
@@ -2790,8 +2833,7 @@ body:not(.admin-page) .btn-primary-custom:focus-visible,
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
         gap: 16px;
     }
-    .blog-detail-image img,
-    .blog-detail-video video {
+    .blog-detail-image img {
         display: block;
         width: 100%;
         border-radius: 12px;

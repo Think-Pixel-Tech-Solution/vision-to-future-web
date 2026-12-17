@@ -4,11 +4,12 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const client = require('../services/supabase/client');
 const auth = require('../middleware/admin-auth');
-let stored;
+let stored, saveError;
 client.createBackendClient = () => ({
     rpc: async (name, args) => {
         if (name === 'blog_snapshot') return { data: { version:'a'.repeat(32), posts: args.p_admin ? stored : stored.filter(p => p.status === 'published') } };
         if (args.p_version !== 'a'.repeat(32)) return { error:{code:'40001'} };
+        if (saveError) return {error:saveError};
         stored = [args.p_post];
         return { data:{version:'b'.repeat(32),posts:stored} };
     }
@@ -38,4 +39,19 @@ test('blogs restrict drafts and sanitize content before publication', async t =>
     assert.equal((await save('c'.repeat(32))).status,409);
     assert.equal((await save('a'.repeat(32))).status,200);
     assert.doesNotMatch(stored[0].content_html,/onerror/);
+    post.media = [{id:null,media_asset_id:'11111111-1111-4111-8111-111111111111',role:'featured',type:'video'}];
+    assert.equal((await save('a'.repeat(32))).status,400,'video covers are rejected');
+    post.media[0].type = 'image';
+    assert.equal((await save('a'.repeat(32))).status,200,'image covers remain supported');
+    post.media[0].role = 'video';
+    post.media[0].type = 'video';
+    assert.equal((await save('a'.repeat(32))).status,200,'content videos remain supported');
+    saveError = {code:'23505',message:'Slug already exists'};
+    assert.match((await save('a'.repeat(32))).body.error,/slug is already in use/);
+    saveError = {code:'23505',message:'duplicate key value violates unique constraint "one_featured_per_blog"'};
+    const conflict = await save('a'.repeat(32));
+    assert.equal(conflict.status,409);
+    assert.doesNotMatch(conflict.body.error,/slug is already in use|one_featured_per_blog/);
+    assert.match(conflict.body.error,/media conflicts/);
+    saveError = undefined;
 });

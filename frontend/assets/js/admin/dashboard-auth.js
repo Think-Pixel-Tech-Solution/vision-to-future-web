@@ -9,7 +9,7 @@
         '../assets/js/common/notifications.js?v=1',
         '../assets/js/admin/admin-ui-kit.js?v=4',
         '../assets/js/blog/blog-data.js?v=2',
-        '../assets/js/blog/blog-api-data.js?v=3',
+        '../assets/js/blog/blog-api-data.js?v=4',
         '../assets/js/blog/blog-admin.js?v=4',
         '../assets/js/admin/admin-unified.js?v=9',
         '../assets/js/admin/admin-shell.js?v=4',

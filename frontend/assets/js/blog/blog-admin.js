@@ -304,6 +304,10 @@
         });
         if (!items.length) return;
         if (target === 'featured') {
+            if (items.some(function (item) { return item.type !== 'image'; })) {
+                setNotice('Blog covers must be images. Add videos to the Video Upload section.', 'error');
+                return;
+            }
             state.featuredMedia = items[0];
         } else if (target === 'images') {
             state.additionalMedia = state.additionalMedia.concat(items.filter(function (item) { return item.type === 'image'; }));
@@ -388,6 +392,13 @@
     function handleUpload(input, target) {
         var files = input.files;
         if (state.busy || !files || !files.length) return;
+        if (target === 'featured' && Array.from(files).some(function (file) {
+            return !['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+        })) {
+            input.value = '';
+            setNotice('Blog covers must be JPG, PNG or WebP images. Add videos to the Video Upload section.', 'error');
+            return;
+        }
         if (state.pendingUpload) {
             input.value = '';
             setNotice('Retry the unfinished upload or reset the blog form before selecting more files.', 'error');
@@ -587,6 +598,10 @@
 
         byId('saveDraftBtn').addEventListener('click', async function () {
             if (state.busy) return;
+            if (state.featuredMedia && state.featuredMedia.type !== 'image') {
+                setNotice('Replace or remove the video cover before saving. Blog covers must be images.', 'error');
+                return;
+            }
             if (state.pendingUpload) { setNotice('Retry the unfinished upload or reset the blog form before saving.', 'error'); return; }
             setBusy(true);
             window.VTFNotifications.setLoading(byId('saveDraftBtn'), true);
@@ -605,6 +620,10 @@
 
         byId('publishBlogBtn').addEventListener('click', async function () {
             if (state.busy) return;
+            if (state.featuredMedia && state.featuredMedia.type !== 'image') {
+                setNotice('Replace or remove the video cover before publishing. Blog covers must be images.', 'error');
+                return;
+            }
             if (state.pendingUpload) { setNotice('Retry the unfinished upload or reset the blog form before publishing.', 'error'); return; }
             setBusy(true);
             window.VTFNotifications.setLoading(byId('publishBlogBtn'), true);
@@ -744,7 +763,9 @@
         byId('openMediaPickerFeatured').addEventListener('click', function () {
             state.mediaPickerTarget = 'featured';
             switchSection('media');
-            setNotice('Select one media item for featured media.', 'info');
+            byId('mediaTypeTabs').value = 'image';
+            renderMediaLibrary();
+            setNotice('Select one image for the blog cover.', 'info');
         });
         byId('openMediaPickerImages').addEventListener('click', function () {
             state.mediaPickerTarget = 'images';
@@ -789,6 +810,10 @@
                     return;
                 }
                 if (state.mediaPickerTarget === 'featured') {
+                    if (media.kind !== 'image') {
+                        setNotice('Blog covers must be images. Add videos to the Video Upload section.', 'error');
+                        return;
+                    }
                     state.featuredMedia = { source: 'asset', url: media.dataUrl, mediaId: media.id, type: media.kind };
                 }
                 if (state.mediaPickerTarget === 'images' && media.kind === 'image') {

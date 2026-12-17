@@ -10,6 +10,7 @@ Vision To Future is a responsive website and lightweight content-management syst
 - Responsive layouts, image/video assets, navigation, motion effects and reduced-motion support.
 - A multi-step project-enquiry popup and contact form. Both send validated notifications through Resend; enquiries are not stored in a database.
 - Public project, team, pricing, homepage-statistics and published-blog data served by the backend.
+- Blog details and draft previews use image-only covers, an image counter and a keyboard-accessible full-screen lightbox (arrow keys to navigate, Escape to close). The public image carousel retains its existing movement. A separate Video Moments section uses static charcoal/orange cards in three, two or one columns at desktop, tablet or mobile widths; videos use native controls and `object-fit: contain`. Blog-specific presentation is isolated in `blog-experience.css` and `blog-gallery.js`.
 
 ### Admin dashboard
 
@@ -28,6 +29,8 @@ Public homepage requests for blogs, categories, statistics, projects and pricing
 The homepage loads its project, blog and pricing data as those sections approach the viewport. The embedded maps on the homepage and contact page load near the viewport, with a no-JavaScript fallback. The hero video waits for the page load event before starting viewport-controlled playback; its poster remains available immediately.
 
 ## Search metadata
+
+Blog image and expanded-video viewers support browser Back to close the viewer without leaving the article. Closing with the close button or Escape also removes the viewer's temporary history entry.
 
 The nine public static pages contain titles, descriptions, canonical URLs, social metadata and structured data in their HTML. A frontend Vercel function renders published blog pages using the blog editor's SEO title and description when present, with fallbacks to the article title and summary. It uses only the existing public blog API; unavailable or unpublished articles return an error rather than draft content. The function and routing require verification on a Vercel preview deployment before production use. A simple static server still serves the JavaScript-rendered blog template and does not exercise Vercel routing.
 

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/font-awesome.min.css?v=2">
     <link rel="stylesheet" href="assets/css/style.min.css?v=5">
+    <link rel="stylesheet" href="assets/css/blog-experience.css?v=1">
 </head>
 <body>
     <main>
@@ -22,7 +23,10 @@
                     <div class="blog-detail-meta" id="previewMeta"></div>
                     <div class="blog-detail-intro" id="previewIntro">
                         <div class="blog-detail-featured" id="previewFeatured" hidden></div>
-                        <article class="blog-detail-content" id="previewContent"></article>
+                        <div class="blog-detail-summary">
+                            <p class="blog-detail-description" id="previewDescription" hidden></p>
+                            <article class="blog-detail-content" id="previewContent"></article>
+                        </div>
                     </div>
                     <div class="blog-detail-gallery" id="previewImages"></div>
                     <div class="blog-detail-videos" id="previewVideos"></div>
@@ -32,6 +36,7 @@
     </main>
 
     <script src="assets/js/blog/blog-data.js"></script>
+    <script src="assets/js/blog/blog-gallery.js?v=2"></script>
     <script>
         (function () {
             var BlogData = window.VTFBlogData;
@@ -45,35 +50,60 @@
                 if (media.source === 'idb') return BlogData.getMediaById(media.mediaId).then(function (record) { return record ? record.dataUrl : ''; });
                 return Promise.resolve('');
             }
-            function renderMedia(root, items, type) {
-                if (!items || !items.length) { root.innerHTML = ''; return; }
+            function renderMedia(root, items, type, inlineMedia) {
+                if (!items.length && !inlineMedia.length) { root.innerHTML = ''; return; }
                 Promise.all(items.map(mediaURL)).then(function (urls) {
                     var content = urls.filter(Boolean).map(function (src) {
-                        if (type === 'video') return '<div class="blog-detail-video"><video controls preload="metadata"><source src="' + src + '"></video></div>';
+                        if (type === 'video') return '<div class="blog-detail-video"><video controls playsinline preload="metadata"><source src="' + src + '"></video></div>';
                         return '<div class="blog-detail-image"><img src="' + src + '" alt=""></div>';
+                    }).join('');
+                    content += inlineMedia.map(function (element) {
+                        if (type === 'video') {
+                            element.controls = true;
+                            element.removeAttribute('muted');
+                            element.setAttribute('playsinline', '');
+                            element.removeAttribute('autoplay');
+                            element.removeAttribute('loop');
+                        }
+                        return '<div class="' + (type === 'video' ? 'blog-detail-video' : 'blog-detail-image') + '">' +
+                            element.outerHTML + '</div>';
                     }).join('');
                     root.innerHTML = content && type === 'image'
                         ? '<h2 class="blog-detail-moments-title">Our Moments</h2><div class="blog-preview-gallery">' + content + '</div>'
-                        : content;
+                        : (content ? '<h2 class="blog-detail-moments-title">Video Moments</h2><div class="blog-video-grid">' + content + '</div>' : '');
+                    if (type === 'video') {
+                        root.querySelectorAll('video').forEach(function (video) {
+                            video.muted = false;
+                            video.volume = 1;
+                        });
+                        if (window.VTFBlogGallery) window.VTFBlogGallery.enhanceVideos(root);
+                    }
+                    if (type === 'image' && window.VTFBlogGallery) window.VTFBlogGallery.enhance(root);
                 });
             }
             BlogData.initDemoData();
             var data = JSON.parse(localStorage.getItem('vtf_blog_preview_v1') || '{}');
             document.getElementById('previewTitle').textContent = data.title || 'Untitled Preview';
+            var description = document.getElementById('previewDescription');
+            description.textContent = data.shortDescription || '';
+            description.hidden = !data.shortDescription;
             document.getElementById('previewMeta').innerHTML = '<span class="blog-chip">Preview</span><span><i class="fa fa-user-o"></i> ' + (data.author || 'Author') + '</span><span><i class="fa fa-calendar"></i> ' + formatDate(new Date().toISOString()) + '</span>';
-            document.getElementById('previewContent').innerHTML = data.contentHtml || '';
+            var content = document.getElementById('previewContent');
+            content.innerHTML = data.contentHtml || '';
+            var inlineImages = Array.prototype.slice.call(content.querySelectorAll('img'));
+            var inlineVideos = Array.prototype.slice.call(content.querySelectorAll('video'));
+            inlineImages.concat(inlineVideos).forEach(function (element) { element.remove(); });
             mediaURL(data.featuredMedia).then(function (src) {
-                if (!src) return;
-                var media = data.featuredMedia || {};
+                if (!src || !data.featuredMedia || data.featuredMedia.type !== 'image') return;
                 var featured = document.getElementById('previewFeatured');
-                featured.innerHTML = media.type === 'video'
-                    ? '<video controls preload="metadata"><source src="' + src + '"></video>'
-                    : '<img src="' + src + '" alt="">';
+                featured.innerHTML = '<img src="' + src + '" alt="">';
                 featured.hidden = false;
                 document.getElementById('previewIntro').classList.add('has-featured');
             });
-            renderMedia(document.getElementById('previewImages'), data.additionalMedia || [], 'image');
-            renderMedia(document.getElementById('previewVideos'), data.videoMedia || [], 'video');
+            renderMedia(document.getElementById('previewImages'), data.additionalMedia || [], 'image', inlineImages);
+            var videos = (data.videoMedia || []).slice();
+            if (data.featuredMedia && data.featuredMedia.type === 'video') videos.unshift(data.featuredMedia);
+            renderMedia(document.getElementById('previewVideos'), videos, 'video', inlineVideos);
         })();
     </script>
 </body>

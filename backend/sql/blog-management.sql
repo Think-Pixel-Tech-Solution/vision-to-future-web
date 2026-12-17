@@ -134,6 +134,7 @@ begin
         content_html=excluded.content_html, category_id=excluded.category_id, author=excluded.author,
         status=excluded.status, published_at=excluded.published_at, seo_title=excluded.seo_title,
         seo_description=excluded.seo_description, updated_at=now();
+    delete from public.blog_post_media where blog_post_id = post_id and not (id = any(keep_ids));
     keep_ids := '{}';
     for media in select value from jsonb_array_elements(p_post->'media') loop
         row_id := nullif(media->>'id','')::uuid;

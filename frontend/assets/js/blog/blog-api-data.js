@@ -7,6 +7,17 @@
     var posts = [], categories = [], media = [], version = '', categoryVersion = '';
     var helper = window.VTFBlogData;
     var pendingFinalizations = new WeakMap();
+    async function uploadContentType(file) {
+        if (!file.type.startsWith('image/')) return file.type;
+        var bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+        if (bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return 'image/jpeg';
+        if (bytes.length >= 8 && [137,80,78,71,13,10,26,10].every(function (value, index) {
+            return bytes[index] === value;
+        })) return 'image/png';
+        if (bytes.length >= 12 && String.fromCharCode.apply(null, bytes.subarray(0,4)) === 'RIFF' &&
+            String.fromCharCode.apply(null, bytes.subarray(8,12)) === 'WEBP') return 'image/webp';
+        throw new Error('The image contents are not a supported JPG, PNG or WebP file. Export the image in a supported format and select it again.');
+    }
     async function request(path, options) {
         var r = await fetch(base.replace(/\/$/, '') + path, Object.assign({ credentials:'include', cache:'no-store' }, options || {}));
         var data;
@@ -52,6 +63,9 @@
             kind:m.content_type.indexOf('video/') === 0 ? 'video' : 'image', size:m.file_size, createdAt:m.created_at };
     }
     function payload(p) {
+        if (p.featuredMedia && p.featuredMedia.type !== 'image') {
+            throw new Error('Replace or remove the video cover before saving. Blog covers must be images.');
+        }
         var existing = p.id && posts.find(function (item) { return item.id === p.id; });
         if (existing && existing.unsupportedMedia) throw new Error('This blog has unsupported or missing media records; resolve them before saving.');
         var list = [];
@@ -120,16 +134,17 @@
         addMediaFiles:async function (files, onUploaded) {
             var records = [];
             for (var file of Array.from(files)) {
+                var contentType = await uploadContentType(file);
                 var prepared = pendingFinalizations.get(file);
                 if (!prepared) {
-                    prepared = await write('/api/blog-media',{action:'prepare',type:file.type,size:file.size});
+                    prepared = await write('/api/blog-media',{action:'prepare',type:contentType,size:file.size});
                     var uploaded;
-                    try { uploaded = await fetch(prepared.url,{method:'PUT',headers:{'Content-Type':file.type},body:file}); }
+                    try { uploaded = await fetch(prepared.url,{method:'PUT',headers:{'Content-Type':contentType},body:file}); }
                     catch (error) { throw new Error('R2 upload failed. Check your connection and bucket CORS configuration.'); }
                     if (!uploaded.ok) throw new Error('R2 upload failed. Check your connection and bucket CORS configuration.');
                     pendingFinalizations.set(file,prepared);
                 }
-                var details = {action:'complete',id:prepared.id,type:file.type,size:file.size};
+                var details = {action:'complete',id:prepared.id,type:contentType,size:file.size};
                 var result;
                 try { result = await write('/api/blog-media',details); }
                 catch (error) {
