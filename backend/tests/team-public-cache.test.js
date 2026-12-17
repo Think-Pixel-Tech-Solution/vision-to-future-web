@@ -27,7 +27,13 @@ function createPage(cached) {
     const container = element();
     const lead = element();
     lead.attributes.src = 'assets/images/about/about.jpg';
-    const elements = { 'team-profiles': container, aboutLeadImage: lead };
+    const directorBio = element();
+    const elements = {
+        'team-profiles': container, aboutLeadImage: lead,
+        aboutDirectorDetails: element(), aboutDirectorName: element(),
+        aboutDirectorRole: element(), aboutDirectorBio: directorBio,
+        aboutDirectorSkills: element()
+    };
     const document = {
         hidden: false,
         getElementById: id => elements[id] || null,
@@ -43,12 +49,27 @@ function createPage(cached) {
         document, window, sessionStorage: storage, Date, JSON, Number, Array, Boolean, Infinity,
         console: { error: (...args) => errors.push(args), warn: (...args) => errors.push(args) }
     });
-    return { container, lead, requests, listeners, values, errors };
+    return { container, lead, directorBio, requests, listeners, values, errors };
 }
 
 const director = { name: 'Director', role: 'Director', director: true, image: 'https://example.test/director.webp' };
 const employee = { name: 'Engineer', role: 'Engineer', director: false, image: 'https://example.test/engineer.webp' };
 const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('director and team biographies preserve multiline text without interpreting HTML', async () => {
+    const bio = 'Registered Engineer\n\nMember - Association of Civil Engineers\n<script>not markup</script>';
+    const page = createPage();
+    page.requests[0].resolve([{ ...director, bio }, { ...employee, bio }]);
+    await flush();
+    assert.equal(page.directorBio.textContent, bio);
+    assert.equal(page.directorBio.children.length, 0);
+    const card = page.container.children[0].children[0];
+    const biography = card.children[1].children.find(child => child.className === 'team-bio');
+    assert.equal(biography.textContent, bio);
+    assert.equal(biography.children.length, 0);
+    const css = fs.readFileSync(path.join(__dirname, '../../frontend/assets/css/style.css'), 'utf8');
+    assert.match(css, /\.about-director-bio,\s*\.team-bio\s*\{[^}]*white-space:\s*pre-line;[^}]*overflow-wrap:\s*anywhere;/);
+});
 
 test('cached public team displays immediately and refreshes without rebuilding unchanged profiles', async () => {
     const page = createPage({ savedAt: Date.now(), team: [director, employee] });

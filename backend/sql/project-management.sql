@@ -129,6 +129,11 @@ begin
             description=excluded.description,built_up_area=excluded.built_up_area,progress=excluded.progress,
             featured=excluded.featured,lifecycle_status=excluded.lifecycle_status,status=excluded.status,
             progress_percent=excluded.progress_percent,updated_at=now();
+        delete from public.project_media pm where pm.project_id = v_project_id
+          and pm.media_role in ('cover','gallery') and not exists (
+              select 1 from jsonb_array_elements(item->'media') retained
+              where nullif(retained->>'id','')::uuid = pm.id
+          );
         image_ids := '{}'; pos := 0;
         for image in select value from jsonb_array_elements(item->'media') loop
             row_id := nullif(image->>'id','')::uuid;

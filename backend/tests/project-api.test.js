@@ -8,11 +8,13 @@ const r2 = require('../services/cloudflare/r2-client');
 let snapshot;
 let failUpload = false;
 let uploaded = [];
+let saveError;
 client.createBackendClient = () => ({
     rpc: async (name, args) => {
         if (name === 'project_snapshot') return { data: snapshot };
         if (name === 'project_finish_upload') return { data: { id: args.p_id } };
         if (name === 'project_save') {
+            if (saveError) return { error: saveError };
             if (args.p_version !== snapshot.version) return { error: { code: '40001' } };
             snapshot = { version: 'b'.repeat(32), projects: args.p_projects };
             return { data: snapshot };
@@ -68,6 +70,29 @@ test('project access, validation, conflicts and project image upload failures', 
     assert.equal((await put({ projects: [{ ...project, name: '' }], version: snapshot.version })).status, 400);
     assert.equal((await put({ projects: [project], version: 'c'.repeat(32) })).status, 409);
     assert.equal((await put({ projects: [project], version: snapshot.version })).status, 200);
+    const logs = [];
+    const originalError = console.error;
+    console.error = (...args) => logs.push(args);
+    try {
+        saveError = { code: '23505', message: 'private project details', details: 'secret database record',
+            hint: 'sensitive hint', cause: { code: 'ECONNRESET', message: 'private connection URL' } };
+        const failed = await put({ projects: [project], version: snapshot.version });
+        assert.equal(failed.status, 503);
+        assert.match(failed.body.reference, /^[0-9a-f-]{36}$/);
+        assert.ok(failed.body.error.includes(failed.body.reference));
+        assert.equal(logs[0][1].reference, failed.body.reference);
+        assert.equal(logs[0][1].stage, 'project-save');
+        assert.equal(logs[0][1].code, '23505');
+        assert.equal(logs[0][1].causeCode, 'ECONNRESET');
+        saveError = { code: 'https://private.example/secret', name: 'private project name' };
+        await put({ projects: [project], version: snapshot.version });
+        assert.equal(logs[1][1].code, undefined);
+        assert.equal(logs[1][1].name, undefined);
+        assert.doesNotMatch(JSON.stringify(logs) + JSON.stringify(failed.body), /private|secret|sensitive/);
+    } finally {
+        saveError = null;
+        console.error = originalError;
+    }
     const png = Buffer.from('89504e470d0a1a0a00000000', 'hex');
     const post = () => request('/api/project-image', { method: 'POST', headers: { ...headers, 'content-type': 'image/png' }, body: png });
     const oversized = await request('/api/project-image', { method: 'POST', headers: { ...headers, 'content-type': 'image/png' }, body: Buffer.alloc(4 * 1024 * 1024 + 1) });

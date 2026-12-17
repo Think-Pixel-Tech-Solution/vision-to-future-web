@@ -1453,6 +1453,11 @@ body:not(.admin-page) .btn-primary-custom:focus-visible,
     font-size: calc(var(--fs-body) + 2px);
     color: #a64c00;
 }
+.about-director-bio,
+.team-bio {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
 .about-director-skills {
     max-width: 460px;
     margin: 4px auto 0;

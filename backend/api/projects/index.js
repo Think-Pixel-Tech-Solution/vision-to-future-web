@@ -1,4 +1,5 @@
 'use strict';
+const crypto = require('node:crypto');
 const { createBackendClient } = require('../../services/supabase/client');
 const { authenticateAdmin } = require('../../middleware/admin-auth');
 const { prepare, respond, respondPublic, readJson } = require('../../middleware/auth-http');
@@ -68,14 +69,19 @@ module.exports = async function projects(req, res) {
         return respond(res, 405, { error: 'Method not allowed.' });
     }
     if (!prepare(req, res, method)) return;
+    const reference = crypto.randomUUID();
+    let stage = 'parse-request';
     try {
         const url = new URL(req.url, 'http://localhost');
         const publicationMode = url.searchParams.get('publication') === '1';
         const admin = method === 'PUT' || url.searchParams.get('admin') === '1';
+        stage = 'authenticate';
         if (admin && !await authenticateAdmin(req)) return respond(res, 401, { error: 'Admin authentication required.' });
+        stage = 'database-client';
         const db = createBackendClient();
         if (publicationMode) {
             if (method === 'GET') {
+                stage = 'list-publications';
                 let query = db.from('project_publications')
                     .select('project_id,slug,published,seo_title,seo_description,updated_at');
                 if (!admin) query = query.eq('published', true);
@@ -87,6 +93,7 @@ module.exports = async function projects(req, res) {
             try { body = await readJson(req, 8192); }
             catch (error) { return respond(res, error.status || 400, { error: error.message }); }
             if (!validPublication(body)) return respond(res, 400, { error: 'Invalid project publication details.' });
+            stage = 'save-publication';
             const { data, error } = await db.from('project_publications')
                 .upsert({ ...body, updated_at: new Date().toISOString() }, { onConflict: 'project_id' })
                 .select('project_id,slug,published,seo_title,seo_description,updated_at').single();
@@ -96,6 +103,7 @@ module.exports = async function projects(req, res) {
             return respond(res, 200, data);
         }
         if (method === 'GET') {
+            stage = 'project-snapshot';
             const { data, error } = await db.rpc('project_snapshot');
             if (error) throw error;
             return admin ? respond(res, 200, data) : respondPublic(req, res, data.projects.map(publicProject));
@@ -106,14 +114,24 @@ module.exports = async function projects(req, res) {
         if (Object.keys(body).some(k => !['projects','version'].includes(k)) ||
             typeof body.version !== 'string' || !/^[a-f0-9]{32}$/.test(body.version) || !validProjects(body.projects))
             return respond(res, 400, { error: 'The project draft contains invalid or incomplete information.' });
+        stage = 'project-save';
         const { data, error } = await db.rpc('project_save', { p_projects: body.projects, p_version: body.version });
         if (error && error.code === '40001') return respond(res, 409, { error: 'Projects changed elsewhere. Reload before saving.' });
         if (error && ['22023','22P02','23503'].includes(error.code)) return respond(res, 400, { error: 'The project draft contains invalid or unavailable information.' });
         if (error) throw error;
         return respond(res, 200, data);
     } catch (error) {
-        console.error('[projects] Database or session service unavailable.');
-        return respond(res, 503, { error: 'Project service is temporarily unavailable.' });
+        const safeCode = value => typeof value === 'string' &&
+            /^(?:[0-9A-Z]{5}|PGRST[0-9]{3}|E[A-Z]{2,30}|UND_ERR_[A-Z_]{1,40})$/.test(value) ? value : undefined;
+        console.error('[projects] Request failed.', {
+            reference, stage, method,
+            code: safeCode(error && error.code),
+            causeCode: safeCode(error && error.cause && error.cause.code),
+            name: error && ['Error', 'TypeError', 'AbortError', 'TimeoutError'].includes(error.name) ? error.name : undefined,
+            reason: error && error.message === 'Supabase configuration is incomplete.'
+                ? 'Supabase configuration is incomplete.' : undefined
+        });
+        return respond(res, 503, { error: 'Project service is temporarily unavailable. Reference: ' + reference, reference });
     }
 };
 module.exports.validProjects = validProjects;
