@@ -15,7 +15,7 @@ client.createBackendClient = () => ({
     }
 });
 auth.authenticateAdmin = async req => req.headers.cookie === 'valid-session' ? {} : null;
-const blogs = require('../api/blogs');
+const blogs = require('../routes/blogs');
 test('blogs restrict drafts and sanitize content before publication', async t => {
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';
     stored = [{ id:'private', title:'Draft', status:'draft', content_html:'x', media:[] },

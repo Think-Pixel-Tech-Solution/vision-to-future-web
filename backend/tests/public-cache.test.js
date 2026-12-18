@@ -27,11 +27,11 @@ client.createBackendClient = () => ({
 });
 auth.authenticateAdmin = async req => req.headers.cookie === 'valid-session' ? {} : null;
 const handlers = {
-    '/api/blogs': require('../api/blogs'),
-    '/api/blog-categories': require('../api/blog-categories'),
-    '/api/projects': require('../api/projects'),
-    '/api/homepage-stats': require('../api/homepage-stats'),
-    '/api/pricing-packages': require('../api/pricing-packages')
+    '/api/blogs': require('../routes/blogs'),
+    '/api/blog-categories': require('../routes/blog-categories'),
+    '/api/projects': require('../routes/projects'),
+    '/api/homepage-stats': require('../routes/homepage-stats'),
+    '/api/pricing-packages': require('../routes/pricing-packages')
 };
 
 test('only explicit successful public reads are privately cached', async t => {

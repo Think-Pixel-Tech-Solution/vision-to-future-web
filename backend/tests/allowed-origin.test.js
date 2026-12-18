@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { validateOrigin } = require('../utils/allowed-origin');
 const { prepare } = require('../middleware/auth-http');
-const enquiry = require('../api/enquiries');
+const enquiry = require('../routes/enquiries');
 
 const apex = 'https://vfassociates.com';
 const www = 'https://www.vfassociates.com';

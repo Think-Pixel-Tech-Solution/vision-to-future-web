@@ -34,7 +34,7 @@ client.createBackendClient = () => ({
     }
 });
 auth.authenticateAdmin = async req => req.headers.cookie === 'valid-session' ? { username: 'admin' } : null;
-const handler = require('../api/homepage-stats');
+const handler = require('../routes/homepage-stats');
 
 test('homepage stats validate, authenticate and update atomically', async t => {
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';

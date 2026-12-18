@@ -38,8 +38,7 @@ r2.createR2Client = () => ({ bucket: 'bucket', publicBaseUrl: 'https://media.exa
         uploaded.push(command.input.Key);
     }, destroy() {}
 } });
-const projects = require('../api/projects');
-const image = require('../api/[image]');
+const api = require('../api/[...path]');
 
 test('project access, validation, conflicts and project image upload failures', async t => {
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';
@@ -47,7 +46,7 @@ test('project access, validation, conflicts and project image upload failures', 
         media: [{ media_role: 'cover', public_url: 'https://example.test/a', object_key: 'secret' }],
         updates: [{ update_text: 'Progress', media_asset_id: 'private' }] }] };
     const server = http.createServer((req, res) => {
-        (req.url.startsWith('/api/project-image') ? image : projects)(req, res).catch(() => { res.statusCode = 500; res.end(); });
+        api(req, res).catch(() => { res.statusCode = 500; res.end(); });
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());

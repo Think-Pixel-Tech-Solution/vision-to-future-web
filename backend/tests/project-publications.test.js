@@ -28,7 +28,7 @@ client.createBackendClient = () => ({
     }
 });
 auth.authenticateAdmin = async req => req.headers.cookie === 'valid-session' ? { username: 'admin' } : null;
-const handler = require('../api/projects');
+const handler = require('../routes/projects');
 
 test('publication settings require admin, allowed origin and CSRF while public reads exclude drafts', async t => {
     const previousOrigin = process.env.ALLOWED_ORIGIN;

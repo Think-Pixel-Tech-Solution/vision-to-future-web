@@ -56,8 +56,7 @@ r2.createR2Client = () => ({
         destroy() {}
     }
 });
-const team = require('../api/team');
-const image = require('../api/[image]');
+const api = require('../api/[...path]');
 
 test('team reads, validation, authentication, conflicts and image uploads', async t => {
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';
@@ -70,8 +69,7 @@ test('team reads, validation, authentication, conflicts and image uploads', asyn
     operations = [];
     failUpload = false;
     const server = http.createServer((req, res) => {
-        const handler = req.url.startsWith('/api/team-image') ? image : team;
-        handler(req, res).catch(() => { res.statusCode = 500; res.end(); });
+        api(req, res).catch(() => { res.statusCode = 500; res.end(); });
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());

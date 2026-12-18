@@ -55,7 +55,7 @@ r2.createR2Client = () => ({bucket:'bucket',publicBaseUrl:'https://media.example
         return {};
     },destroy() {}
 }});
-const handler = require('../api/blog-media');
+const handler = require('../routes/blog-media');
 test('direct media upload stages, validates, copies and registers immutable media', async t => {
     const logs = [];
     t.mock.method(console, 'error', (...args) => logs.push(args));

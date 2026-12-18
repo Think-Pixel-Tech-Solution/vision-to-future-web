@@ -18,7 +18,7 @@ client.createBackendClient = () => ({
     }
 });
 auth.authenticateAdmin = async req => req.headers.cookie === 'valid-session' ? { username: 'admin' } : null;
-const handler = require('../api/homepage-stats');
+const handler = require('../routes/homepage-stats');
 test('SEO settings enforce authentication, CSRF, safe fields and publication', async t => {
     const previous = process.env.ALLOWED_ORIGIN;
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';

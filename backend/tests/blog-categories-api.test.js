@@ -17,7 +17,7 @@ client.createBackendClient = () => ({
     }
 });
 auth.authenticateAdmin = async req => req.headers.cookie === 'valid-session' ? { username: 'admin' } : null;
-const handler = require('../api/blog-categories');
+const handler = require('../routes/blog-categories');
 
 test('category API protects writes and handles invalid or stale changes', async t => {
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';

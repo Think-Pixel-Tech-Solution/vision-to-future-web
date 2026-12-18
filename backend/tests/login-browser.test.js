@@ -20,9 +20,9 @@ sessions.createSession = async username => {
 sessions.findSession = async token => records.get(token) || null;
 sessions.revokeSession = async token => {records.delete(token);};
 const routes = {
-    '/api/auth/login':require('../api/auth/[action]'),
-    '/api/auth/me':require('../api/auth/[action]'),
-    '/api/auth/logout':require('../api/auth/[action]')
+    '/api/auth/login':require('../routes/auth/[action]'),
+    '/api/auth/me':require('../routes/auth/[action]'),
+    '/api/auth/logout':require('../routes/auth/[action]')
 };
 
 test('premium login preserves real authentication, retry, sessions and responsive accessibility', {timeout:120000}, async t => {

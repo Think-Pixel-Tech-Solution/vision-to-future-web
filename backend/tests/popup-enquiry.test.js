@@ -50,7 +50,7 @@ test('existing enquiry API preserves contact flow and sends popup email only aft
             return providerFailure ? {error:{name:'provider_failed',statusCode:500}} : {data:{id:'accepted'}};
         }};}
     }}};
-    const handler = require('../api/enquiries');
+    const handler = require('../routes/enquiries');
     process.env.ALLOWED_ORIGIN='https://vfassociates.com, https://www.vfassociates.com, http://localhost:5500';
     process.env.RESEND_API_KEY='isolated-test';
     process.env.RESEND_FROM_EMAIL='from@example.test';

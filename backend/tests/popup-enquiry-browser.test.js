@@ -20,7 +20,7 @@ test('shared enquiry popup supports session entry, every quote, validation, safe
             return failEmail ? {error:{name:'provider_error',statusCode:500}} : {data:{id:'accepted'}};
         }};}
     }}};
-    const handler=require('../api/enquiries');
+    const handler=require('../routes/enquiries');
     process.env.RESEND_API_KEY='isolated-test';process.env.RESEND_FROM_EMAIL='from@example.test';
     process.env.ENQUIRY_RECEIVER_EMAIL='company@example.test';
     const server=http.createServer(async(req,res)=>{

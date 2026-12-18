@@ -31,7 +31,7 @@ r2.createR2Client = () => ({
         destroy() {}
     }
 });
-const handler = require('../api/internal/media-cleanup');
+const handler = require('../routes/internal/media-cleanup');
 
 test('cleanup authenticates cron and admin, batches, and reports failures safely', async t => {
     process.env.CRON_SECRET = 'test-secret';
