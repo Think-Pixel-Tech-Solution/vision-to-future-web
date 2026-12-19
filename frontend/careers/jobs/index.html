@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="0;url=/careers.html?view=jobs">
+    <title>Job Openings | Vision To Future Careers</title>
+</head>
+<body>
+    <p>Opening <a href="/careers.html?view=jobs">Job Openings</a>...</p>
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        params.set('view', 'jobs');
+        window.location.replace('/careers.html?' + params.toString() + window.location.hash);
+    </script>
+</body>
+</html>

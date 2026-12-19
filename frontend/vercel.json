@@ -23,6 +23,8 @@
     { "src": "^/blogs$", "dest": "/api/static-page?seo_page=%2Fblogs" },
     { "src": "^/pricing$", "dest": "/api/static-page?seo_page=%2Fpricing" },
     { "src": "^/contact$", "dest": "/api/static-page?seo_page=%2Fcontact" },
+    { "src": "^/careers/?$", "dest": "/careers.html" },
+    { "src": "^/careers/([^/]+)/?$", "dest": "/careers.html" },
     {
       "src": "^/blog-details$",
       "dest": "/api/blog-page"

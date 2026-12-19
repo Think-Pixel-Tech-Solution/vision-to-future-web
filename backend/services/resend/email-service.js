@@ -136,8 +136,86 @@ async function sendEnquiryEmail(enquiry, submittedAt, idempotencyKey) {
     return result.data.id;
 }
 
+function applicationRows(application, submittedAt) {
+    const job = application.job || {};
+    return [
+        ['Job Title', job.title || 'General Application'],
+        ['Department', job.department || 'Not provided'],
+        ['Employment Type', job.employmentType || 'Full-time'],
+        ['Application Date', submittedAt],
+        ['Full Name', application.personal.name],
+        ['Email Address', application.personal.email],
+        ['Mobile Number', application.personal.mobile],
+        ['City', application.personal.city],
+        ['State', application.personal.state],
+        ['Qualification', application.education.qualification],
+        ['Institution Name', application.education.institutionName],
+        ['Year of Passing', application.education.passingYear],
+        ['Candidate Type', application.education.experienceLevel],
+        ['Years of Experience', application.education.years],
+        ['Previous Company', application.education.previousCompany || 'Not applicable'],
+        ['Relevant Experience', application.education.workExperience || 'Not applicable']
+    ];
+}
+
+function documentRows(documents) {
+    const categories = [
+        ['Resume', documents.resume],
+        ['Educational Certificates', documents.certificates],
+        ['Experience Certificates', documents.experienceCertificates],
+        ['Portfolio / Supporting Documents', documents.portfolio]
+    ];
+    return categories.filter(function ([label, items]) {
+        return label === 'Resume' || (items && items.length);
+    }).map(function ([label, items]) {
+        const names = (items || []).map(function (item) { return item.originalName || item.filename; }).filter(Boolean);
+        return [label, names.length ? names.join(', ') : 'Not uploaded'];
+    });
+}
+
+function buildApplicationHtml(application, submittedAt) {
+    const rows = applicationRows(application, submittedAt).concat(documentRows(application.documents || {})).map(function ([label, value]) {
+        return '<tr><th align="left" valign="top" style="padding:12px;border-bottom:1px solid #e4eaf2;width:38%;color:#526174;">'
+            + escapeHtml(label) + '</th><td style="padding:12px;border-bottom:1px solid #e4eaf2;overflow-wrap:anywhere;">'
+            + escapeHtml(value).replace(/\r?\n/g, '<br>') + '</td></tr>';
+    }).join('');
+    return '<!doctype html><html><body style="margin:0;padding:20px;background:#f3f6fa;font-family:Arial,sans-serif;color:#132f4d;">'
+        + '<div style="max-width:680px;margin:auto;background:#fff;border:1px solid #e4eaf2;">'
+        + '<div style="padding:28px;background:#132f4d;border-bottom:4px solid #d86600;color:#fff;"><p style="color:#f3c48f;margin:0 0 8px;">VISION TO FUTURE</p><h1 style="font-size:24px;margin:0;">New Job Application</h1></div>'
+        + '<div style="padding:20px;"><table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;">'
+        + rows + '</table></div></div></body></html>';
+}
+
+async function sendJobApplicationEmail(application, submittedAt, attachments, idempotencyKey) {
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM_EMAIL;
+    const to = process.env.ENQUIRY_RECEIVER_EMAIL;
+    if (!apiKey || !from || !to) throw new EmailConfigurationError();
+    const resend = new Resend(apiKey);
+    const jobTitle = application.job && application.job.title || 'General Application';
+    const candidateName = application.personal.name;
+    let result;
+    try {
+        result = await resend.emails.send({
+            from,
+            to: [to],
+            subject: 'New Job Application - ' + jobTitle + ' - ' + candidateName,
+            html: buildApplicationHtml(application, submittedAt),
+            text: ['New Job Application - Vision To Future', '', ...applicationRows(application, submittedAt).map(function ([label, value]) { return label + ': ' + value; }), '', ...documentRows(application.documents || {}).map(function ([label, value]) { return label + ': ' + value; })].join('\n'),
+            attachments: attachments.map(function (item) {
+                return { filename: item.originalName, content: item.content, contentType: item.contentType };
+            })
+        }, idempotencyKey ? { idempotencyKey } : undefined);
+    } catch (error) {
+        throw new EmailDeliveryError(error);
+    }
+    if (result.error || !result.data || !result.data.id) throw new EmailDeliveryError(result.error);
+    return result.data.id;
+}
+
 module.exports = {
     EmailConfigurationError,
     EmailDeliveryError,
-    sendEnquiryEmail
+    sendEnquiryEmail,
+    sendJobApplicationEmail
 };
