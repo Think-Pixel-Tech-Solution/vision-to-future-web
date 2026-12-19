@@ -1,0 +1,99 @@
+.career-admin-nav-label { margin: 20px 14px 7px; color: #8d9bad; font: 700 10px/1.5 "Yantramanav", sans-serif; letter-spacing: .13em; }
+.career-admin-nav-group { display: grid; gap: 4px; padding-top: 4px; border-top: 1px solid #ffffff12; }
+.career-admin-link { width: 100%; text-align: left; }
+.career-admin-section { max-width: 100%; color: #17314b; }
+.career-admin-section[hidden] { display: none !important; }
+.career-admin-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin: 0 0 22px; }
+.career-admin-head h2 { margin: 0 0 5px; color: #17314b; font: 700 clamp(25px, 2.4vw, 34px)/1.2 "Plus Jakarta Sans", sans-serif; letter-spacing: -.035em; }
+.career-admin-head p:not(.career-admin-kicker) { margin: 0; color: #6a7b8e; font-size: 15px; }
+.career-admin-kicker { margin: 0 0 7px; color: #a46128; font: 700 11px/1.5 "Yantramanav", sans-serif; letter-spacing: .16em; }
+.career-admin-demo { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #efd6b9; border-radius: 6px; color: #87551f; background: #fff8f0; font-size: 11px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+.career-admin-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.career-admin-stats article { min-width: 0; padding: 18px; border: 1px solid #e3e9ef; border-radius: 12px; background: #fff; box-shadow: 0 5px 18px #172e480b; }
+.career-admin-stats article > span { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 12px; border-radius: 10px; color: #a45920; background: #fff0e2; }
+.career-admin-stats strong { display: block; color: #17314b; font: 700 34px/1.15 "Plus Jakarta Sans", sans-serif; }
+.career-admin-stats h3 { margin: 7px 0 0; color: #53677c; font: 600 14px/1.4 "Yantramanav", sans-serif; }
+.career-admin-card { min-width: 0; margin-bottom: 20px; padding: clamp(18px, 2.4vw, 26px); border: 1px solid #e2e8ef; border-radius: 13px; background: #fff; box-shadow: 0 5px 20px #172e4808; }
+.career-admin-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; margin-bottom: 21px; }
+.career-admin-card-head h3, .career-admin-form-title { margin: 0; color: #17314b; font: 700 19px/1.35 "Plus Jakarta Sans", sans-serif; }
+.career-admin-card-head .career-admin-kicker { margin-bottom: 3px; }
+.career-admin-bars { display: grid; gap: 14px; }
+.career-admin-bar-row { display: grid; grid-template-columns: minmax(125px, 190px) minmax(0, 1fr) 32px; align-items: center; gap: 12px; color: #52667b; font-size: 14px; }
+.career-admin-bar-row > div { height: 10px; overflow: hidden; border-radius: 8px; background: #edf1f5; }
+.career-admin-bar-row i { display: block; height: 100%; min-width: 4px; border-radius: inherit; background: linear-gradient(90deg, #224b70, #dc7a2c); }
+.career-admin-bar-row strong { text-align: right; color: #253e57; }
+.career-admin-footnote { margin: 17px 0 0; color: #778799; font-size: 13px; }
+.career-admin-callout { display: flex; align-items: flex-start; gap: 15px; color: #365676; background: #f4f8fc; }
+.career-admin-callout > i { margin-top: 4px; font-size: 20px; }
+.career-admin-callout strong { color: #1d3b59; }
+.career-admin-callout p { margin: 4px 0 0; color: #62758a; font-size: 14px; }
+.career-admin-filters { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(180px, .5fr); gap: 14px; margin-bottom: 20px; }
+.career-admin-filters label, .career-admin-form label { display: grid; gap: 6px; color: #40566d; font-size: 14px; font-weight: 600; }
+.career-admin-filters .form-control, .career-admin-filters .form-select, .career-admin-form .form-control, .career-admin-form .form-select { min-width: 0; min-height: 42px; border-color: #d7e0e8; font: 400 14px "Yantramanav", sans-serif; }
+.career-admin-table { min-width: 760px; }
+.career-app-table { min-width: 1120px; }
+.career-admin-table thead th { color: #6a7d90; background: #f5f8fa; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.career-admin-table td { color: #53677b; font-size: 13px; vertical-align: middle; }
+.career-admin-table td strong { color: #26435f; }
+.career-admin-subline { display: block; margin-top: 3px; color: #7e8d9e; font-size: 11px; }
+.career-admin-actions { display: flex; flex-wrap: wrap; gap: 5px; min-width: 190px; }
+.career-admin-actions button, .career-view-button { padding: 5px 8px; border: 1px solid #dfe6ed; border-radius: 5px; color: #375c7d; background: #f8fafc; font-size: 11px; cursor: pointer; }
+.career-admin-actions button:hover, .career-view-button:hover { border-color: #adc1d4; background: #edf3f8; }
+.career-admin-actions button.is-danger, .career-view-button.is-danger { color: #9c3d36; }
+.career-admin-status { display: inline-block; padding: 4px 8px; border-radius: 5px; color: #455e76; background: #edf2f6; font-size: 11px; white-space: nowrap; }
+.career-status-published, .career-status-selected { color: #286044; background: #e9f5ed; }
+.career-status-draft, .career-status-new { color: #825818; background: #fff5e3; }
+.career-status-closed, .career-status-rejected { color: #8f3d37; background: #fbeceb; }
+.career-status-shortlisted { color: #315a82; background: #e9f2fb; }
+.career-status-interview-scheduled { color: #6d4d85; background: #f3edfa; }
+.career-admin-empty { padding: 30px 16px; color: #738498; text-align: center; }
+.career-admin-empty[hidden] { display: none; }
+.career-admin-form { margin-top: 20px; }
+.career-admin-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.career-admin-form-grid .career-admin-span { grid-column: 1 / -1; }
+.career-admin-form textarea { resize: vertical; }
+.career-admin-form-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 19px; }
+.career-admin-app-filters { grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(130px, .8fr)); }
+.career-inline-status { min-width: 145px; padding: 5px 23px 5px 8px; color: #40566d; font-size: 12px; }
+.career-candidate-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin: 20px 0; }
+.career-candidate-detail-grid > div, .career-candidate-detail-grid > label { min-width: 0; padding: 12px; border: 1px solid #e8edf2; border-radius: 8px; background: #fafbfd; }
+.career-candidate-detail-grid small { display: block; color: #78889a; font-size: 11px; }
+.career-candidate-detail-grid strong { display: block; margin-top: 4px; color: #24425e; font-size: 13px; overflow-wrap: anywhere; }
+.career-candidate-detail-grid p { margin: 5px 0 0; color: #53677b; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.career-candidate-wide { grid-column: 1 / -1; }
+.career-admin-modal-backdrop { position: fixed; z-index: 2100; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 20px; background: #07182ab8; }
+.career-admin-modal { position: relative; width: min(100%, 760px); max-height: 92vh; overflow-y: auto; padding: clamp(20px, 3vw, 32px); border-radius: 15px; background: #fff; box-shadow: 0 25px 80px #06142655; }
+.career-admin-modal > h2 { margin: 0 0 7px; color: #17314b; font: 700 26px "Plus Jakarta Sans", sans-serif; }
+.career-admin-modal > .career-admin-status { margin-bottom: 2px; }
+.career-admin-modal-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #e2e8ef; border-radius: 50%; color: #52677c; background: #fff; cursor: pointer; }
+.career-admin-modal .career-admin-form-actions { border-top: 1px solid #e8edf2; padding-top: 17px; }
+.career-admin-section .table-responsive { overflow-x: auto; }
+html[data-admin-theme="dark"] .career-admin-section { color: #e1eaf5; }
+html[data-admin-theme="dark"] .career-admin-head h2,
+html[data-admin-theme="dark"] .career-admin-stats strong,
+html[data-admin-theme="dark"] .career-admin-card-head h3,
+html[data-admin-theme="dark"] .career-admin-form-title,
+html[data-admin-theme="dark"] .career-admin-table td strong,
+html[data-admin-theme="dark"] .career-admin-callout strong { color: #e1eaf5; }
+html[data-admin-theme="dark"] .career-admin-head p:not(.career-admin-kicker),
+html[data-admin-theme="dark"] .career-admin-stats h3,
+html[data-admin-theme="dark"] .career-admin-table td,
+html[data-admin-theme="dark"] .career-admin-callout p { color: #a8b9cf; }
+html[data-admin-theme="dark"] .career-admin-card,
+html[data-admin-theme="dark"] .career-admin-stats article,
+html[data-admin-theme="dark"] .career-admin-modal { border-color: #2b435e; background: #152942; }
+html[data-admin-theme="dark"] .career-admin-callout { background: #1c344f; }
+html[data-admin-theme="dark"] .career-admin-table thead th { color: #a8b9cf; background: #1c344f; }
+@media (max-width: 1100px) {
+    .career-admin-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .career-admin-app-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+    .career-admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .career-admin-filters, .career-admin-app-filters, .career-admin-form-grid, .career-candidate-detail-grid { grid-template-columns: 1fr; }
+    .career-admin-form-grid .career-admin-span, .career-candidate-wide { grid-column: auto; }
+    .career-admin-bar-row { grid-template-columns: minmax(90px, 1fr) minmax(80px, 2fr) 25px; gap: 7px; font-size: 12px; }
+    .career-admin-head { align-items: flex-start; }
+    .career-admin-modal-backdrop { align-items: start; padding: 10px; }
+    .career-admin-modal { max-height: calc(100dvh - 20px); }
+}

@@ -15,7 +15,9 @@
         '../assets/js/admin/admin-shell.js?v=4',
         '../assets/js/admin/project-publishing.js?v=1',
         '../assets/js/admin/seo-management.js?v=1',
-        '../assets/js/admin/admin-overview.js?v=1'
+        '../assets/js/admin/admin-overview.js?v=1',
+        '../assets/js/careers/careers-data.js?v=4',
+        '../assets/js/careers/career-admin.js?v=2'
     ];
 
     function loadScript(src) {
