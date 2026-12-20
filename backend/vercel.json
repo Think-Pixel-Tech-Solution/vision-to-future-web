@@ -1,4 +1,17 @@
 {
+  "builds": [
+    { "src": "api/index.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    {
+      "src": "^/api/(.*)$",
+      "dest": "/api/index.js",
+      "transforms": [
+        { "type": "request.path", "op": "set", "args": "/api/$1" }
+      ]
+    },
+    { "src": "/.*", "status": 404 }
+  ],
   "crons": [
     { "path": "/api/internal/media-cleanup", "schedule": "0 2 * * *" }
   ]

@@ -38,7 +38,7 @@ r2.createR2Client = () => ({ bucket: 'bucket', publicBaseUrl: 'https://media.exa
         uploaded.push(command.input.Key);
     }, destroy() {}
 } });
-const api = require('../api/[...path]');
+const api = require('../api');
 
 test('project access, validation, conflicts and project image upload failures', async t => {
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';

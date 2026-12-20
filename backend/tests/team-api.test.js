@@ -56,7 +56,7 @@ r2.createR2Client = () => ({
         destroy() {}
     }
 });
-const api = require('../api/[...path]');
+const api = require('../api');
 
 test('team reads, validation, authentication, conflicts and image uploads', async t => {
     process.env.ALLOWED_ORIGIN = 'http://localhost:5500';

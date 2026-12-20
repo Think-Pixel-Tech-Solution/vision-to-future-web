@@ -19,11 +19,8 @@ sessions.createSession = async username => {
 };
 sessions.findSession = async token => records.get(token) || null;
 sessions.revokeSession = async token => {records.delete(token);};
-const routes = {
-    '/api/auth/login':require('../routes/auth/[action]'),
-    '/api/auth/me':require('../routes/auth/[action]'),
-    '/api/auth/logout':require('../routes/auth/[action]')
-};
+const api = require('../api');
+const authPaths = new Set(['/api/auth/login', '/api/auth/me', '/api/auth/logout']);
 
 test('premium login preserves real authentication, retry, sessions and responsive accessibility', {timeout:120000}, async t => {
     try {await fs.access(edge);} catch {t.skip('Microsoft Edge unavailable');return;}
@@ -35,13 +32,13 @@ test('premium login preserves real authentication, retry, sessions and responsiv
     const server = http.createServer(async (req,res) => {
         const url = new URL(req.url,'http://localhost');
         const json = data => {res.setHeader('content-type','application/json');res.end(JSON.stringify(data));};
-        if (routes[url.pathname]) {
+        if (authPaths.has(url.pathname)) {
             if (url.pathname === '/api/auth/login') {
                 loginRequests++;
                 await new Promise(resolve => setTimeout(resolve,250));
                 if (serviceFails) {res.statusCode=503;return json({error:'Authentication is temporarily unavailable.'});}
             }
-            return routes[url.pathname](req,res);
+            return api(req,res);
         }
         if (url.pathname.startsWith('/api/')) {
             if (url.pathname === '/api/blogs') return json({version:'a'.repeat(32),posts:[]});

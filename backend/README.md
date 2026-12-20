@@ -186,8 +186,10 @@ In another terminal, serve the frontend on the origin allowed by `ALLOWED_ORIGIN
 python -m http.server 5500 --directory frontend
 ```
 
-Open <http://localhost:5500/contact.html> and submit the form. The local API server invokes the same handler used by the Vercel function at `api/enquiries/index.js`.
+Open <http://localhost:5500/contact.html> and submit the form. The local API server invokes the same dispatcher used by the Vercel function at `api/index.js`.
 
 ## Deployment
 
-For Vercel, configure the backend project Root Directory as `backend` and provide the backend environment variables in Vercel settings. For the two production frontends, set `ALLOWED_ORIGIN=https://vfassociates.com,https://www.vfassociates.com`. No `FRONTEND_URL` is needed when `ALLOWED_ORIGIN` is set. The frontend Vercel rewrite proxies `/api/` to the backend; for direct cross-origin browser requests instead, set `window.VTF_API_BASE_URL` before loading the API clients and retain same-site hosting for admin cookies. No DNS or deployment changes are performed by the application.
+For Vercel, configure the backend project Root Directory as `backend` and provide the backend environment variables in Vercel settings. The explicit `builds` configuration targets only `api/index.js` as one function, while a fallback route rejects non-API paths to protect backend source files. The route and request-path transform in `vercel.json` preserve the original `/api/...` path for the dispatcher, including nested routes. Deploy the commit containing these changes to a preview, then verify nested API routes, login, and that paths such as `/handlers/auth/login.js` return 404 before promoting it.
+
+For the two production frontends, set `ALLOWED_ORIGIN=https://vfassociates.com,https://www.vfassociates.com`. No `FRONTEND_URL` is needed when `ALLOWED_ORIGIN` is set. The frontend Vercel rewrite proxies `/api/` to the backend; for direct cross-origin browser requests instead, set `window.VTF_API_BASE_URL` before loading the API clients and retain same-site hosting for admin cookies. No DNS or deployment changes are performed by the application.

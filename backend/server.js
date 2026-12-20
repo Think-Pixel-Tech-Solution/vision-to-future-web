@@ -1,7 +1,7 @@
 'use strict';
 
 const http = require('node:http');
-const api = require('./api/[...path]');
+const api = require('./api');
 
 const port = Number(process.env.PORT || 3000);
 
