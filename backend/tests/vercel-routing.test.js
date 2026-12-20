@@ -26,7 +26,7 @@ test('backend deploys a single Vercel API function', () => {
             src: '^/api/(.*)$', dest: '/api/index.js',
             transforms: [{ type: 'request.path', op: 'set', args: '/api/$1' }]
         },
-        { src: '/.*', status: 404 }
+        { src: '^/(?:[^a].*|a(?:[^p].*)?|ap(?:[^i].*)?|api(?:[^/].*)?)?$', status: 404 }
     ]);
     assert.deepEqual(config.crons, [{ path: '/api/internal/media-cleanup', schedule: '0 2 * * *' }]);
 });
@@ -87,12 +87,19 @@ test('the configured transform preserves each API path for the dispatcher', asyn
     }
 });
 
-test('unknown paths remain rejected and routing excludes backend source files', async () => {
+test('fallback blocks non-API paths without changing API response statuses', async () => {
     const config = JSON.parse(fs.readFileSync(path.join(__dirname, '../vercel.json'), 'utf8'));
     const pattern = new RegExp(config.routes[0].src);
-    for (const pathname of ['/handlers/auth/login.js', '/middleware/admin-auth.js', '/routes/auth/[action].js', '/.env']) {
+    const fallback = new RegExp(config.routes[1].src);
+    for (const pathname of ['/', '/a', '/ap', '/api', '/apiary', '/handlers/auth/login.js',
+        '/middleware/admin-auth.js', '/routes/auth/[action].js', '/.env']) {
         assert.equal(pattern.test(pathname), false, pathname);
-        assert.match(pathname, new RegExp(config.routes[1].src));
+        assert.match(pathname, fallback);
+    }
+    for (const pathname of ['/api/', '/api/index.js', '/api/auth/login', '/api/pricing-packages',
+        '/api/homepage-stats', '/api/internal/media-cleanup', '/api/unknown/nested']) {
+        assert.match(pathname, pattern);
+        assert.doesNotMatch(pathname, fallback);
     }
     const res = response();
     await api({ url: '/api/unknown/nested?public=1', method: 'GET' }, res);

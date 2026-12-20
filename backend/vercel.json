@@ -10,7 +10,7 @@
         { "type": "request.path", "op": "set", "args": "/api/$1" }
       ]
     },
-    { "src": "/.*", "status": 404 }
+    { "src": "^/(?:[^a].*|a(?:[^p].*)?|ap(?:[^i].*)?|api(?:[^/].*)?)?$", "status": 404 }
   ],
   "crons": [
     { "path": "/api/internal/media-cleanup", "schedule": "0 2 * * *" }
