@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const api = require('../api');
 
 function response() {
@@ -28,6 +29,14 @@ test('backend deploys a single Vercel API function', () => {
         { src: '/.*', status: 404 }
     ]);
     assert.deepEqual(config.crons, [{ path: '/api/internal/media-cleanup', schedule: '0 2 * * *' }]);
+});
+
+test('the deployed dispatcher loads in a fresh Node process', () => {
+    const result = spawnSync(process.execPath, ['-e', "require('./api')"], {
+        cwd: path.join(__dirname, '..'),
+        encoding: 'utf8'
+    });
+    assert.equal(result.status, 0, result.stderr);
 });
 
 test('the catch-all API route rejects unknown endpoints', async () => {
@@ -59,8 +68,7 @@ test('the configured transform preserves each API path for the dispatcher', asyn
             '/api/blog-media',
             '/api/team-image',
             '/api/project-image',
-            '/api/internal/media-cleanup',
-            '/api/career-applications'
+            '/api/internal/media-cleanup'
         ]) {
             const match = pattern.exec(pathname);
             assert.ok(match, pathname);

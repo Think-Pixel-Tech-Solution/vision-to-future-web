@@ -14,8 +14,7 @@ const routes = {
     '/api/blog-media': require('../routes/blog-media'),
     '/api/team-image': require('../routes/[image]'),
     '/api/project-image': require('../routes/[image]'),
-    '/api/internal/media-cleanup': require('../routes/internal/media-cleanup'),
-    '/api/career-applications': require('../routes/career-applications')
+    '/api/internal/media-cleanup': require('../routes/internal/media-cleanup')
 };
 const pricingPackage = require('../routes/pricing-packages/[id]');
 
